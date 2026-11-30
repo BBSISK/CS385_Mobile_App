@@ -15,7 +15,14 @@ const tabs = [
 ] as const;
 
 // Screens reached from cards or the side menu, not from the tab bar.
-const hiddenScreens = ['category/[name]', 'carbon-info', 'settings', 'help', 'about'] as const;
+const hiddenScreens = [
+  'category/[name]',
+  'carbon-info',
+  'settings',
+  'help',
+  'about',
+  'login',
+] as const;
 
 function TabsLayout() {
   const t = useTheme();
