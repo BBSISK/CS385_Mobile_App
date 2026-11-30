@@ -1,6 +1,5 @@
 // src/app/profile.tsx
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { FlatList, ScrollView, View } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
 import { useCarbonSummary } from '../api/carbon';
@@ -17,7 +16,11 @@ const sections = ['Dashboard', 'Reviews', 'Notifications'];
 export default function Profile() {
   const theme = useTheme();
   const router = useRouter();
-  const [section, setSection] = useState('Dashboard');
+  // The section lives in the URL (?section=Reviews) so the side menu can open a specific tab.
+  const params = useLocalSearchParams<{ section?: string }>();
+  const section =
+    params.section && sections.includes(params.section) ? params.section : 'Dashboard';
+  const setSection = (next: string) => router.setParams({ section: next });
   // Carbon totals come from the data layer (mock ledger now, Supabase later).
   const { data: carbon } = useCarbonSummary(user.username);
 

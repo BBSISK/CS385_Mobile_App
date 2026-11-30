@@ -2,6 +2,8 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import { PaperProvider, useTheme } from 'react-native-paper';
+import { MenuProvider } from '../components/MenuContext';
+import NavDrawer from '../components/NavDrawer';
 import { paperTheme } from '../constants/paperTheme';
 
 const tabs = [
@@ -11,6 +13,9 @@ const tabs = [
   { name: 'wardrobe', title: 'Wardrobe', icon: 'briefcase-outline' },
   { name: 'profile', title: 'Profile', icon: 'chart-box-outline' },
 ] as const;
+
+// Screens reached from cards or the side menu, not from the tab bar.
+const hiddenScreens = ['category/[name]', 'carbon-info', 'settings', 'help', 'about'] as const;
 
 function TabsLayout() {
   const t = useTheme();
@@ -40,7 +45,7 @@ function TabsLayout() {
         />
       ))}
       {/*
-        Item detail and category lists are reached from cards, not from the tab bar.
+        Item detail, category lists and the side-menu pages are not tabs.
         Hide only their tab button: `href: null` would hide the button but also make the
         route unreachable, so tapping a card did nothing. `tabBarItemStyle: display none`
         stops the hidden screens taking up empty space, so the five visible tabs spread evenly.
@@ -53,13 +58,16 @@ function TabsLayout() {
           tabBarStyle: { display: 'none' },
         }}
       />
-      <Tabs.Screen
-        name="category/[name]"
-        options={{
-          tabBarButton: () => null,
-          tabBarItemStyle: { display: 'none' },
-        }}
-      />
+      {hiddenScreens.map((name) => (
+        <Tabs.Screen
+          key={name}
+          name={name}
+          options={{
+            tabBarButton: () => null,
+            tabBarItemStyle: { display: 'none' },
+          }}
+        />
+      ))}
     </Tabs>
   );
 }
@@ -67,7 +75,10 @@ function TabsLayout() {
 export default function RootLayout() {
   return (
     <PaperProvider theme={paperTheme}>
-      <TabsLayout />
+      <MenuProvider>
+        <TabsLayout />
+        <NavDrawer />
+      </MenuProvider>
     </PaperProvider>
   );
 }
