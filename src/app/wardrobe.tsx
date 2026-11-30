@@ -1,4 +1,5 @@
 // src/app/wardrobe.tsx
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
@@ -17,7 +18,11 @@ const scheduleViews = ['Scheduled', 'Requests'];
 
 export default function Wardrobe() {
   const theme = useTheme();
-  const [section, setSection] = useState('My items');
+  const router = useRouter();
+  // The section lives in the URL (?section=Reviews) so the side menu can open a specific tab.
+  const params = useLocalSearchParams<{ section?: string }>();
+  const section = params.section && sections.includes(params.section) ? params.section : 'My items';
+  const setSection = (next: string) => router.setParams({ section: next });
   const [status, setStatus] = useState('Active');
   const [scheduleView, setScheduleView] = useState('Scheduled');
   const [scheduled, setScheduled] = useState(scheduledData);
