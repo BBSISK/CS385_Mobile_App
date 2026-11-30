@@ -56,6 +56,7 @@ describe('hamburger menu', () => {
     ['Settings', '/settings', 'Usual pick-up point'],
     ['Help & FAQ', '/help', 'How do I list an item?'],
     ['About MintedMU', '/about', 'Campus impact so far'],
+    ['Sign out', '/login', 'Welcome back'],
   ])('opens %s', async (label, path, content) => {
     await openMenu();
 
