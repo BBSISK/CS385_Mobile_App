@@ -1,6 +1,7 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
-  Alert,
+  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -10,19 +11,33 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { backendName, useAuth } from '../api/auth';
 
 /** Displays the student login form. */
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const router = useRouter();
+  const { signIn, signUp } = useAuth();
 
-  function handleLogin() {
+  /** Logs in (or creates the account), then opens Home. Errors show under the form. */
+  async function submit(action: typeof signIn) {
     if (!email.trim() || !password) {
-      Alert.alert('Missing details', 'Please enter your email and password.');
+      setError('Please enter your email and password.');
       return;
     }
-
-    Alert.alert('Interface ready', "Your team's login service still needs to be connected.");
+    setBusy(true);
+    setError(null);
+    try {
+      await action(email, password);
+      router.replace('/');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Something went wrong. Please try again.');
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -36,6 +51,14 @@ export default function LoginScreen() {
 
         <View style={styles.card}>
           <Text style={styles.heading}>Welcome back</Text>
+
+          {backendName === 'mock' && (
+            <Text style={styles.demo} accessibilityRole="text">
+              Demo mode: there are no real accounts, so any email and password opens the demo
+              account (@username123). To use Firebase, set EXPO_PUBLIC_BACKEND=firebase in
+              .env.local and restart Expo with -c.
+            </Text>
+          )}
 
           <Text style={styles.label}>Student email</Text>
           <TextInput
@@ -64,20 +87,34 @@ export default function LoginScreen() {
             accessibilityLabel="Password"
           />
 
+          {error && (
+            <Text style={styles.error} accessibilityRole="alert">
+              {error}
+            </Text>
+          )}
+
           <Pressable
             style={({ pressed }) => [styles.loginButton, pressed && styles.pressed]}
             accessibilityRole="button"
-            onPress={handleLogin}
+            onPress={() => submit(signIn)}
+            disabled={busy}
           >
-            <Text style={styles.buttonText}>Log in</Text>
+            {busy ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <Text style={styles.buttonText}>Log in</Text>
+            )}
           </Pressable>
 
-          <Text style={styles.signupText}>New to MintedMU?</Text>
+          <Text style={styles.signupText}>
+            New to MintedMU? Enter your email and a password above, then:
+          </Text>
 
           <Pressable
             style={styles.signupButton}
             accessibilityRole="button"
-            onPress={() => Alert.alert('Create account', 'Registration is coming soon.')}
+            onPress={() => submit(signUp)}
+            disabled={busy}
           >
             <Text style={styles.link}>Create an account</Text>
           </Pressable>
@@ -149,6 +186,20 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 16,
     alignItems: 'center',
+  },
+  demo: {
+    backgroundColor: '#FFF4D6',
+    color: '#5C4400',
+    fontSize: 13,
+    lineHeight: 18,
+    padding: 12,
+    borderRadius: 12,
+    marginBottom: 18,
+  },
+  error: {
+    color: '#B3261E',
+    fontSize: 14,
+    marginBottom: 12,
   },
   pressed: {
     opacity: 0.8,

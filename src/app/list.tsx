@@ -35,14 +35,25 @@ export default function List() {
   const set = <K extends keyof ListingDraft>(key: K, value: ListingDraft[K]) =>
     setDraft((d) => ({ ...d, [key]: value }));
 
-  function submit() {
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  async function submit() {
     setTriedToSubmit(true);
     if (Object.keys(validateListing(draft)).length > 0) return;
 
-    const item = addItem(draft);
-    setDraft(EMPTY_DRAFT);
-    setTriedToSubmit(false);
-    router.push({ pathname: '/item/[id]', params: { id: item.id } });
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const item = await addItem(draft); // uploads photos, then saves the listing
+      setDraft(EMPTY_DRAFT);
+      setTriedToSubmit(false);
+      router.push({ pathname: '/item/[id]', params: { id: item.id } });
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : 'Couldn’t list the item. Try again.');
+    } finally {
+      setSaving(false);
+    }
   }
 
   const label = (text: string) => (
@@ -151,9 +162,16 @@ export default function List() {
           />
           {errors.pickup && <HelperText type="error">{errors.pickup}</HelperText>}
 
-          <Button mode="contained" onPress={submit} style={{ marginTop: 24 }}>
+          <Button
+            mode="contained"
+            onPress={submit}
+            loading={saving}
+            disabled={saving}
+            style={{ marginTop: 24 }}
+          >
             List item
           </Button>
+          {saveError && <HelperText type="error">{saveError}</HelperText>}
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

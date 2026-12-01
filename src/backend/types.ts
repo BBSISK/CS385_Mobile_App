@@ -1,0 +1,117 @@
+// src/backend/types.ts
+/**
+ * The contract every backend (mock, Firebase, Supabase) must follow.
+ *
+ * Screens never import a backend directly. They use the hooks in src/api, which talk only to
+ * these interfaces. To move from Firebase to Supabase, write src/backend/supabase/index.ts so
+ * it implements `Backend`, then set EXPO_PUBLIC_BACKEND=supabase. No screen changes.
+ *
+ * Rules every implementation must keep:
+ * - Reads are subscriptions: call the callback straight away with the current data, then again
+ *   whenever it changes (Firestore onSnapshot, Supabase realtime, or polling all fit).
+ * - Return plain app objects (`Item`, `CompletedExchange`, `AppUser`), never SDK types.
+ * - Throw `BackendError` with a message a student can read when something fails.
+ */
+import type { CompletedExchange } from '../lib/ledger';
+
+/** Call to stop listening. */
+export type Unsubscribe = () => void;
+
+/** A marketplace item, as the screens use it. */
+export interface Item {
+  id: string;
+  title: string;
+  condition: string;
+  size: string;
+  /** Who it's for: Women, Men, Sportswear or Designer. */
+  category: string;
+  /** Type of item, e.g. "Outerwear". Drives the carbon estimate. */
+  subcategory: string;
+  status: string;
+  /** When it was listed, ready to show, e.g. "Just now" or "2 Dec". */
+  uploaded: string;
+  description: string;
+  pickup: string;
+  /** Main photo shown on cards and Item detail. */
+  image?: string;
+  /** All photos, for listings made in the app. */
+  photos?: string[];
+  imageCredit?: { photographer: string; source: string };
+  /** The user who listed it. Missing on the old mock items. */
+  ownerId?: string;
+}
+
+/** What a new listing needs. The backend adds the id, owner and upload time. */
+export type NewItem = Omit<Item, 'id' | 'uploaded' | 'ownerId'>;
+
+/** The signed-in student. */
+export interface AppUser {
+  id: string;
+  email: string;
+  /** Shown as @username. Taken from the email until profiles exist. */
+  username: string;
+}
+
+export interface AuthService {
+  /** The signed-in user right now, or null. */
+  currentUser(): AppUser | null;
+  /** Called straight away, then whenever someone signs in or out. */
+  onAuthChange(callback: (user: AppUser | null) => void): Unsubscribe;
+  signIn(email: string, password: string): Promise<AppUser>;
+  signUp(email: string, password: string): Promise<AppUser>;
+  signOut(): Promise<void>;
+}
+
+export interface ItemsRepository {
+  /** All items, newest first. */
+  subscribe(onItems: (items: Item[]) => void, onError: (error: Error) => void): Unsubscribe;
+  /** Saves a new listing owned by `ownerId` and returns it with its new id. */
+  create(item: NewItem, ownerId: string): Promise<Item>;
+}
+
+export interface PhotoStorage {
+  /**
+   * Uploads a photo from the phone and returns a URL anyone signed in can load.
+   * Implementations without file storage may return `localUri` unchanged.
+   */
+  upload(localUri: string, ownerId: string): Promise<string>;
+}
+
+export interface ExchangesRepository {
+  /** Every completed exchange. The points ledger is worked out from these in src/lib/ledger. */
+  subscribe(
+    onExchanges: (exchanges: CompletedExchange[]) => void,
+    onError: (error: Error) => void,
+  ): Unsubscribe;
+}
+
+export interface Backend {
+  name: 'mock' | 'firebase' | 'supabase';
+  auth: AuthService;
+  items: ItemsRepository;
+  photos: PhotoStorage;
+  exchanges: ExchangesRepository;
+}
+
+/** An error with a message that's fine to show on screen. */
+export class BackendError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'BackendError';
+  }
+}
+
+/** Shared by every backend so dates look the same whichever one is running. */
+export function formatUploaded(date: Date | undefined, now = new Date()): string {
+  if (!date) return 'Just now';
+  const minutes = (now.getTime() - date.getTime()) / 60000;
+  if (minutes < 1) return 'Just now';
+  if (minutes < 60) return `${Math.floor(minutes)} min ago`;
+  if (minutes < 60 * 24) return `${Math.floor(minutes / 60)} h ago`;
+  return date.toLocaleDateString('en-IE', { day: 'numeric', month: 'short' });
+}
+
+/** "jane.doe.2026@mumail.ie" → "jane.doe.2026" */
+export function usernameFromEmail(email: string): string {
+  return email.split('@')[0] || email;
+}

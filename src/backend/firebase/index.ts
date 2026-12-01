@@ -1,0 +1,185 @@
+// src/backend/firebase/index.ts
+/**
+ * Firebase backend: Auth (email/password), Firestore (items, exchanges) and, if a bucket is
+ * configured, Cloud Storage for photos. Only this folder imports the Firebase SDK.
+ *
+ * Firestore layout (see docs/backend.md and firestore.rules):
+ *   items/{itemId}          a listing: Item fields + ownerId + createdAt (server time)
+ *   exchanges/{exchangeId}  a completed swap: CompletedExchange fields
+ */
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { FirebaseError, getApp, getApps, initializeApp } from 'firebase/app';
+import * as firebaseAuth from 'firebase/auth';
+import {
+  addDoc,
+  collection,
+  getFirestore,
+  onSnapshot,
+  orderBy,
+  query,
+  serverTimestamp,
+  Timestamp,
+} from 'firebase/firestore';
+import { getDownloadURL, getStorage, ref, uploadBytes } from 'firebase/storage';
+import { Platform } from 'react-native';
+import type { CompletedExchange } from '../../lib/ledger';
+import {
+  AppUser,
+  Backend,
+  BackendError,
+  formatUploaded,
+  Item,
+  NewItem,
+  usernameFromEmail,
+} from '../types';
+import { readFirebaseConfig } from './config';
+
+const {
+  createUserWithEmailAndPassword,
+  getAuth,
+  initializeAuth,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  signOut,
+} = firebaseAuth;
+
+/** Firebase error codes → messages a student can act on. */
+const friendlyMessages: Record<string, string> = {
+  'auth/invalid-email': 'That email address doesn’t look right.',
+  'auth/invalid-credential': 'Email or password is wrong.',
+  'auth/wrong-password': 'Email or password is wrong.',
+  'auth/user-not-found': 'No account with that email. Create one first.',
+  'auth/email-already-in-use': 'There’s already an account with that email. Log in instead.',
+  'auth/weak-password': 'Use a password of at least 6 characters.',
+  'auth/network-request-failed': 'No connection. Check your internet and try again.',
+  'auth/too-many-requests': 'Too many attempts. Wait a minute and try again.',
+  'permission-denied': 'You don’t have permission to do that. Are you signed in?',
+  unavailable: 'Can’t reach the server. Check your internet and try again.',
+};
+
+function toBackendError(error: unknown): BackendError {
+  if (error instanceof FirebaseError) {
+    return new BackendError(
+      friendlyMessages[error.code] ?? `Something went wrong (${error.code}).`,
+    );
+  }
+  return new BackendError('Something went wrong. Please try again.');
+}
+
+function toAppUser(user: firebaseAuth.User | null): AppUser | null {
+  if (!user) return null;
+  const email = user.email ?? '';
+  return { id: user.uid, email, username: usernameFromEmail(email) };
+}
+
+/**
+ * On phones, keep people signed in between app launches with AsyncStorage. The function only
+ * exists in Firebase's React Native build, which Metro picks; TypeScript sees the web types.
+ */
+function createAuth(app: ReturnType<typeof initializeApp>) {
+  if (Platform.OS === 'web') return getAuth(app);
+  const getReactNativePersistence = (
+    firebaseAuth as unknown as {
+      getReactNativePersistence: (storage: typeof AsyncStorage) => firebaseAuth.Persistence;
+    }
+  ).getReactNativePersistence;
+  try {
+    return initializeAuth(app, { persistence: getReactNativePersistence(AsyncStorage) });
+  } catch {
+    return getAuth(app); // already initialised (e.g. after a fast refresh)
+  }
+}
+
+export function createFirebaseBackend(): Backend {
+  const config = readFirebaseConfig();
+  const app = getApps().length ? getApp() : initializeApp(config);
+  const auth = createAuth(app);
+  const db = getFirestore(app);
+  // Storage needs the Blaze plan. Without a bucket, photos stay on the phone.
+  const storage = config.storageBucket ? getStorage(app) : null;
+
+  const wrap =
+    <A extends unknown[], R>(fn: (...args: A) => Promise<R>) =>
+    async (...args: A): Promise<R> => {
+      try {
+        return await fn(...args);
+      } catch (error) {
+        throw toBackendError(error);
+      }
+    };
+
+  return {
+    name: 'firebase',
+
+    auth: {
+      currentUser: () => toAppUser(auth.currentUser),
+      onAuthChange: (callback) => onAuthStateChanged(auth, (u) => callback(toAppUser(u))),
+      signIn: wrap(async (email: string, password: string) => {
+        const { user } = await signInWithEmailAndPassword(auth, email.trim(), password);
+        return toAppUser(user)!;
+      }),
+      signUp: wrap(async (email: string, password: string) => {
+        const { user } = await createUserWithEmailAndPassword(auth, email.trim(), password);
+        return toAppUser(user)!;
+      }),
+      signOut: wrap(() => signOut(auth)),
+    },
+
+    items: {
+      subscribe(onItems, onError) {
+        const newestFirst = query(collection(db, 'items'), orderBy('createdAt', 'desc'));
+        return onSnapshot(
+          newestFirst,
+          (snapshot) =>
+            onItems(
+              snapshot.docs.map((doc) => {
+                const { createdAt, ...data } = doc.data();
+                return {
+                  ...(data as Omit<Item, 'id' | 'uploaded'>),
+                  id: doc.id,
+                  uploaded: formatUploaded((createdAt as Timestamp | null)?.toDate()),
+                };
+              }),
+            ),
+          (error) => onError(toBackendError(error)),
+        );
+      },
+      create: wrap(async (newItem: NewItem, ownerId: string) => {
+        // Firestore rejects `undefined` values, so drop empty optional fields.
+        const data = Object.fromEntries(
+          Object.entries(newItem).filter(([, value]) => value !== undefined),
+        );
+        const doc = await addDoc(collection(db, 'items'), {
+          ...data,
+          ownerId,
+          createdAt: serverTimestamp(),
+        });
+        return { ...newItem, id: doc.id, ownerId, uploaded: 'Just now' };
+      }),
+    },
+
+    photos: {
+      upload: wrap(async (localUri: string, ownerId: string) => {
+        if (!storage) return localUri;
+        const blob = await (await fetch(localUri)).blob();
+        const name = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+        const fileRef = ref(storage, `items/${ownerId}/${name}`);
+        await uploadBytes(fileRef, blob, { contentType: blob.type || 'image/jpeg' });
+        return getDownloadURL(fileRef);
+      }),
+    },
+
+    exchanges: {
+      subscribe(onExchanges, onError) {
+        return onSnapshot(
+          collection(db, 'exchanges'),
+          (snapshot) =>
+            onExchanges(
+              snapshot.docs.map((doc) => ({ ...(doc.data() as CompletedExchange), id: doc.id })),
+            ),
+          (error) => onError(toBackendError(error)),
+        );
+      },
+    },
+  };
+}
