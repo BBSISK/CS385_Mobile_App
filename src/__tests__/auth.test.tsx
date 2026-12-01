@@ -14,6 +14,13 @@ describe('signing in and out', () => {
     expect(screen).toHavePathname('/login');
   });
 
+  it('says when it is running on demo data', async () => {
+    await mockBackend.auth.signOut();
+    await renderRouter(APP_DIR, { initialUrl: '/login' });
+
+    expect(screen.getByText(/Demo mode: there are no real accounts/)).toBeTruthy();
+  });
+
   it('asks for details when the form is empty', async () => {
     await mockBackend.auth.signOut();
     await renderRouter(APP_DIR, { initialUrl: '/login' });

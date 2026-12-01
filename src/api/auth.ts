@@ -23,6 +23,9 @@ const subscribe = (listener: () => void) => {
 };
 const getSnapshot = () => state;
 
+/** Which backend is running: "mock" means demo data with one built-in account. */
+export const backendName = backend.name;
+
 /** The signed-in user and the sign-in actions. */
 export function useAuth() {
   const { user, ready } = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);

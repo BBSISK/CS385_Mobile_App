@@ -11,7 +11,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { useAuth } from '../api/auth';
+import { backendName, useAuth } from '../api/auth';
 
 /** Displays the student login form. */
 export default function LoginScreen() {
@@ -51,6 +51,14 @@ export default function LoginScreen() {
 
         <View style={styles.card}>
           <Text style={styles.heading}>Welcome back</Text>
+
+          {backendName === 'mock' && (
+            <Text style={styles.demo} accessibilityRole="text">
+              Demo mode: there are no real accounts, so any email and password opens the demo
+              account (@username123). To use Firebase, set EXPO_PUBLIC_BACKEND=firebase in
+              .env.local and restart Expo with -c.
+            </Text>
+          )}
 
           <Text style={styles.label}>Student email</Text>
           <TextInput
@@ -178,6 +186,15 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     padding: 16,
     alignItems: 'center',
+  },
+  demo: {
+    backgroundColor: '#FFF4D6',
+    color: '#5C4400',
+    fontSize: 13,
+    lineHeight: 18,
+    padding: 12,
+    borderRadius: 12,
+    marginBottom: 18,
   },
   error: {
     color: '#B3261E',
