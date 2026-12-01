@@ -6,6 +6,7 @@
 import { backend, BackendError, type Item } from '../backend';
 import { mockBackend } from '../backend/mock';
 import type { ListingDraft } from '../lib/listing';
+import { useAuth } from './auth';
 import { createLiveStore, useLiveStore } from './liveStore';
 
 export type { Item } from '../backend';
@@ -25,6 +26,19 @@ export function useItems(): Item[] {
 /** Items plus loading and error, for screens that show a spinner or an error message. */
 export function useItemsState() {
   return useLiveStore(itemsStore);
+}
+
+/** Items the signed-in student listed, newest first. Empty when signed out. */
+export function useMyItems(): Item[] {
+  const items = useItems();
+  const { user } = useAuth();
+  return user ? items.filter((item) => item.ownerId === user.id) : [];
+}
+
+/** True if the signed-in student listed this item. */
+export function useIsMine(item: Item | undefined): boolean {
+  const { user } = useAuth();
+  return Boolean(item && user && item.ownerId === user.id);
 }
 
 /**
