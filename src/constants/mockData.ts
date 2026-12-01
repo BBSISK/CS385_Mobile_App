@@ -71,6 +71,7 @@ export const categoryImages: Record<
 export const items = [
   {
     id: '1',
+    ownerId: 'randomuser99',
     title: 'Denim jacket',
     image: unsplash('photo-1602515931029-16b4a8ff505a'),
     imageCredit: {
@@ -89,6 +90,7 @@ export const items = [
   },
   {
     id: '2',
+    ownerId: 'anotheruser03',
     title: 'Rugby jersey',
     image: unsplash('photo-1731341869734-f4cf8fe43a33'),
     imageCredit: {
@@ -107,6 +109,7 @@ export const items = [
   },
   {
     id: '3',
+    ownerId: 'imsosustainable',
     title: 'Wool coat',
     image: unsplash('photo-1565532070333-43edd7d75c90'),
     imageCredit: {
@@ -124,6 +127,7 @@ export const items = [
   },
   {
     id: '4',
+    ownerId: 'username123',
     title: 'Silk scarf',
     image: unsplash('photo-1777795530497-205664bbd965'),
     imageCredit: {
@@ -142,6 +146,7 @@ export const items = [
   },
   {
     id: '5',
+    ownerId: 'username123',
     title: 'Running shorts',
     image: unsplash('photo-1612032882906-2fa6f7b5f30f'),
     imageCredit: {
@@ -160,6 +165,7 @@ export const items = [
   },
   {
     id: '6',
+    ownerId: 'username123',
     title: 'Linen shirt',
     image: unsplash('photo-1740711152088-88a009e877bb'),
     imageCredit: {

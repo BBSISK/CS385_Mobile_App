@@ -2,11 +2,11 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { Button, Divider, IconButton, Snackbar, Text, useTheme } from 'react-native-paper';
+import { Button, Chip, Divider, IconButton, Snackbar, Text, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import CarbonImpact from '../../components/CarbonImpact';
 import ItemImage from '../../components/ItemImage';
-import { useItem } from '../../api/items';
+import { useIsMine, useItem } from '../../api/items';
 
 export default function ItemDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -17,6 +17,7 @@ export default function ItemDetail() {
   const [requested, setRequested] = useState(false);
 
   const item = useItem(id);
+  const isMine = useIsMine(item); // hooks before the early return below
 
   if (!item) {
     return (
@@ -80,14 +81,30 @@ export default function ItemDetail() {
         </View>
       </ScrollView>
 
-      <View style={{ flexDirection: 'row', gap: 12, padding: 16 }}>
-        <Button mode="contained" style={{ flex: 2 }} onPress={() => setRequested(true)}>
-          Request
-        </Button>
-        <Button mode="contained-tonal" style={{ flex: 1 }} onPress={() => setLiked(!liked)}>
-          {liked ? 'Liked' : 'Like'}
-        </Button>
-      </View>
+      {isMine ? (
+        // You can't request or like your own listing.
+        <View style={{ flexDirection: 'row', gap: 12, padding: 16, alignItems: 'center' }}>
+          <Chip icon="account-check-outline">Your listing</Chip>
+          <Button
+            mode="contained-tonal"
+            style={{ flex: 1 }}
+            onPress={() =>
+              router.navigate({ pathname: '/wardrobe', params: { section: 'My items' } })
+            }
+          >
+            See your items
+          </Button>
+        </View>
+      ) : (
+        <View style={{ flexDirection: 'row', gap: 12, padding: 16 }}>
+          <Button mode="contained" style={{ flex: 2 }} onPress={() => setRequested(true)}>
+            Request
+          </Button>
+          <Button mode="contained-tonal" style={{ flex: 1 }} onPress={() => setLiked(!liked)}>
+            {liked ? 'Liked' : 'Like'}
+          </Button>
+        </View>
+      )}
 
       <Snackbar visible={requested} onDismiss={() => setRequested(false)} duration={2500}>
         Request sent

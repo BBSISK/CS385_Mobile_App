@@ -2,14 +2,14 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, View } from 'react-native';
-import { Text, useTheme } from 'react-native-paper';
+import { Button, Text, useTheme } from 'react-native-paper';
 import ChipRow from '../components/ChipRow';
 import ItemCard from '../components/ItemCard';
 import ScheduledRow from '../components/ScheduledRow';
 import TopBar from '../components/TopBar';
 import TopTabs from '../components/TopTabs';
 import TransactionRow from '../components/TransactionRow';
-import { useItems } from '../api/items';
+import { useItems, useMyItems } from '../api/items';
 import { scheduled as scheduledData, transactions } from '../constants/mockData';
 
 const sections = ['My items', 'Messages', 'Scheduled'];
@@ -27,8 +27,13 @@ export default function Wardrobe() {
   const [scheduleView, setScheduleView] = useState('Scheduled');
   const [scheduled, setScheduled] = useState(scheduledData);
   const items = useItems();
+  const myItems = useMyItems();
 
-  const shown = items.filter((i) => i.status === status);
+  // Active = your own listings. Liked still uses the demo status until likes are stored.
+  const shown =
+    status === 'Active'
+      ? myItems.filter((i) => i.status === 'Active')
+      : items.filter((i) => i.status === status);
 
   const empty = (message: string) => (
     <Text
@@ -70,7 +75,22 @@ export default function Wardrobe() {
               columnWrapperStyle={{ justifyContent: 'space-between' }}
               contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24 }}
               renderItem={({ item }) => <ItemCard item={item} showLike={status === 'Liked'} />}
-              ListEmptyComponent={empty(`No ${status.toLowerCase()} items yet`)}
+              ListEmptyComponent={
+                status === 'Active' ? (
+                  <View style={{ alignItems: 'center', gap: 12 }}>
+                    {empty('You haven’t listed anything yet')}
+                    <Button
+                      mode="contained-tonal"
+                      icon="plus"
+                      onPress={() => router.navigate('/list')}
+                    >
+                      List an item
+                    </Button>
+                  </View>
+                ) : (
+                  empty(`No ${status.toLowerCase()} items yet`)
+                )
+              }
             />
           )}
         </>
