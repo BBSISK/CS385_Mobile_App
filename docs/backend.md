@@ -1,0 +1,104 @@
+# Backend: Firebase now, Supabase-ready
+
+MintedMU can run on three backends. One setting picks which:
+
+| `EXPO_PUBLIC_BACKEND` | What runs                                               | Use it for                                   |
+| --------------------- | ------------------------------------------------------- | -------------------------------------------- |
+| _(not set)_ or `mock` | In-memory demo data, signed in as `username123`         | Tests, quick UI work, demos with no internet |
+| `firebase`            | Firebase Auth + Firestore (+ Storage on the Blaze plan) | The real app                                 |
+| `supabase`            | Empty slot that explains it isn't built yet             | Whoever builds the Supabase version          |
+
+## How it's built so we can switch
+
+```
+screens (src/app)            only call hooks: useItems, addItem, useAuth, useCarbonSummary
+   │
+hooks (src/api)              backend-neutral; the ledger maths lives in src/lib/ledger.ts
+   │
+Backend interface            src/backend/types.ts: auth, items, photos, exchanges
+   │
+   ├── src/backend/mock.ts
+   ├── src/backend/firebase/   the only code that imports the Firebase SDK
+   └── src/backend/supabase/   to be written
+```
+
+Rules that keep the switch cheap:
+
+1. **Screens never import a backend.** If a screen needs new data, add a method to `Backend` in `types.ts`, then implement it in each backend.
+2. **Backends return app types** (`Item`, `AppUser`, `CompletedExchange`), never Firestore documents or Supabase rows. Convert field names inside the backend.
+3. **Reads are subscriptions.** Each `subscribe` sends the current data straight away and again on every change. Firestore's `onSnapshot` does this; Supabase can use a query plus a realtime channel.
+4. **Errors are `BackendError`s** with a message a student can read. Each backend maps its own error codes (see `friendlyMessages` in `firebase/index.ts`).
+5. **Points are worked out in one place.** Backends only store completed exchanges; `src/lib/ledger.ts` decides who earns what. The numbers are identical on every backend.
+
+`src/backend/__tests__/contract.test.ts` checks these rules against the mock. A new backend should pass the same checks.
+
+## Setting up Firebase (about 15 minutes)
+
+Auth and Firestore are free on the Spark plan. No card is needed.
+
+1. Go to [console.firebase.google.com](https://console.firebase.google.com) → **Create a project** → name it `mintedmu`. Google Analytics isn't needed.
+2. **Build → Authentication → Get started → Email/Password → Enable → Save.**
+3. **Build → Firestore Database → Create database.** Choose location **europe-west1 (Belgium)** and start in **production mode**.
+4. **Firestore → Rules:** replace everything with the contents of `firestore.rules` from this repo, then **Publish**.
+5. **Project settings (cog) → Your apps → Web (`</>`)** → nickname `mintedmu-app` → **Register app**. Don't tick Firebase Hosting. Copy the values from the `firebaseConfig` it shows.
+6. In the project folder:
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+   Paste the values into `.env.local`. Leave `EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET` empty for now.
+
+7. Restart Expo with the cache cleared:
+
+   ```bash
+   npx expo start -c --tunnel ngrok
+   ```
+
+8. In the app: the login screen appears. Enter an email and a password of 6 or more characters and tap **Create an account**.
+
+Each teammate needs the same `.env.local`. Share it privately, not through git: `.env*.local` is in `.gitignore`.
+
+### Photos (optional, needs the Blaze plan)
+
+Cloud Storage for Firebase only works on the pay-as-you-go **Blaze** plan. It has a free allowance, but Google asks for a card. Without it, listings still work, but each photo stays on the phone that took it, so other students see the item with no picture.
+
+To turn photos on: upgrade to Blaze (set a budget alert of €1) → **Build → Storage → Get started** → paste `storage.rules` into the **Rules** tab → **Publish** → copy the bucket name (e.g. `mintedmu.firebasestorage.app`) into `EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET` → restart Expo with `-c`.
+
+### Carbon points on Firebase
+
+Points come from documents in the `exchanges` collection. The rules stop the app from writing them, so nobody can award themselves points. Until the hand-over flow and a Cloud Function exist, add one by hand to test: **Firestore → Start collection → `exchanges`**, with these fields:
+
+| Field         | Type   | Example                                              |
+| ------------- | ------ | ---------------------------------------------------- |
+| `itemId`      | string | the id of an item document                           |
+| `giverId`     | string | the giver's **User UID** from Authentication → Users |
+| `receiverId`  | string | the receiver's User UID                              |
+| `subcategory` | string | `Outerwear`                                          |
+| `completedAt` | string | `2026-12-01T12:00:00Z`                               |
+
+Both people's Profile and side menu update straight away.
+
+### Firestore layout
+
+| Collection            | Document fields                                                                                        |
+| --------------------- | ------------------------------------------------------------------------------------------------------ |
+| `items/{auto id}`     | every `Item` field except `id` and `uploaded`, plus `ownerId` (Auth uid) and `createdAt` (server time) |
+| `exchanges/{auto id}` | `CompletedExchange` fields (see `src/lib/ledger.ts`)                                                   |
+
+## Building the Supabase version later
+
+Fill in `src/backend/supabase/index.ts`. The comments there list which Supabase call matches each method. Then set `EXPO_PUBLIC_BACKEND=supabase`. Nothing in `src/app` or `src/api` changes.
+
+| Backend method        | Firebase                                           | Supabase                                                          |
+| --------------------- | -------------------------------------------------- | ----------------------------------------------------------------- |
+| `auth.signIn`         | `signInWithEmailAndPassword`                       | `supabase.auth.signInWithPassword`                                |
+| `auth.signUp`         | `createUserWithEmailAndPassword`                   | `supabase.auth.signUp`                                            |
+| `auth.onAuthChange`   | `onAuthStateChanged`                               | `supabase.auth.onAuthStateChange`                                 |
+| `items.subscribe`     | `onSnapshot(query(items, orderBy createdAt desc))` | `select * from items order by created_at desc` + realtime channel |
+| `items.create`        | `addDoc(items, …)`                                 | `insert into items … returning *`                                 |
+| `photos.upload`       | `uploadBytes` + `getDownloadURL`                   | `storage.from('item-photos').upload` + `getPublicUrl`             |
+| `exchanges.subscribe` | `onSnapshot(exchanges)`                            | `select * from exchanges` + realtime channel                      |
+| Security              | `firestore.rules`                                  | Row Level Security policies with the same meaning                 |
+
+Moving existing data is a one-off export from Firestore and import into Postgres. Users have to reset their passwords, because Firebase password hashes don't carry over without extra work.

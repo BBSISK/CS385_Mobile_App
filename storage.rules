@@ -1,0 +1,16 @@
+rules_version = '2';
+
+// Listing photos. Only used if the project is on the Blaze plan and
+// EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET is set. Deploy with: npx firebase-tools deploy --only storage
+service firebase.storage {
+  match /b/{bucket}/o {
+    // items/{uid}/{file}: anyone signed in can view; only you can upload to your own folder.
+    match /items/{uid}/{fileName} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+  }
+}

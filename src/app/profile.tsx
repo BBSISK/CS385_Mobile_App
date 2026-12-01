@@ -2,6 +2,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { FlatList, ScrollView, View } from 'react-native';
 import { Text, useTheme } from 'react-native-paper';
+import { useAuth } from '../api/auth';
 import { useCarbonSummary } from '../api/carbon';
 import NotificationRow from '../components/NotificationRow';
 import ReviewRow from '../components/ReviewRow';
@@ -22,7 +23,8 @@ export default function Profile() {
     params.section && sections.includes(params.section) ? params.section : 'Dashboard';
   const setSection = (next: string) => router.setParams({ section: next });
   // Carbon totals come from the data layer (mock ledger now, Supabase later).
-  const { data: carbon } = useCarbonSummary(user.username);
+  const { user: me } = useAuth();
+  const { data: carbon } = useCarbonSummary(me?.id ?? '');
 
   return (
     <View style={{ flex: 1 }}>
@@ -32,7 +34,7 @@ export default function Profile() {
       {section === 'Dashboard' && (
         <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
           <Text variant="headlineSmall" style={{ marginBottom: 16 }}>
-            Hello, @{user.username}
+            Hello, @{me?.username}
           </Text>
 
           <View

@@ -1,0 +1,38 @@
+rules_version = '2';
+
+// Who can read and write what in Firestore. Deploy with: npx firebase-tools deploy --only firestore:rules
+// The app's config keys are public, so these rules are what actually protects the data.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function validItem(data) {
+      return data.title is string && data.title.size() >= 3 && data.title.size() <= 80
+        && data.subcategory is string
+        && data.pickup is string && data.pickup.size() > 0
+        && data.status == 'Active';
+    }
+
+    // Listings: any signed-in student can browse; you can only create, edit or delete your own.
+    match /items/{itemId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && validItem(request.resource.data);
+      allow update: if signedIn()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // Completed swaps decide everyone's points, so the app can only read them.
+    // They're added from the Firebase console for now, and later by a Cloud Function
+    // that runs when both people confirm a hand-over.
+    match /exchanges/{exchangeId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+  }
+}
