@@ -15,6 +15,7 @@ export default function HomeScreen() {
 
   const shown = items.filter(
     (i) =>
+      i.status !== 'Completed' && // already swapped: nothing left to request
       (category === 'All' || i.category === category) &&
       i.title.toLowerCase().includes(query.toLowerCase()),
   );
