@@ -65,6 +65,23 @@ Cloud Storage for Firebase only works on the pay-as-you-go **Blaze** plan. It ha
 
 To turn photos on: upgrade to Blaze (set a budget alert of €1) → **Build → Storage → Get started** → paste `storage.rules` into the **Rules** tab → **Publish** → copy the bucket name (e.g. `mintedmu.firebasestorage.app`) into `EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET` → restart Expo with `-c`.
 
+### Demo data (seed script)
+
+A new Firestore is empty. To fill it with 4 demo students, 12 listings with photos and 4 completed swaps:
+
+1. Firebase console → **Project settings → Service accounts → Generate new private key**. Save the file in the project folder as `firebase-admin-key.json`. It's in `.gitignore`: never commit or share it, because it can do anything in the project.
+2. Run one of:
+
+   ```bash
+   npm run seed
+   npm run seed -- --me your.email@mumail.ie
+   npm run seed -- --reset
+   ```
+
+   The first adds or refreshes the demo data. The second also gives your own account 2 listings and 2 swaps, so your Profile shows points (create the account in the app first). The third removes all demo data.
+
+The demo students all use the password `MintedMU-demo1`: `aoife.seed@mintedmu.test`, `cian.seed@…`, `niamh.seed@…` and `oisin.seed@…`. Log in as one to see the app from another student's side. Demo documents are marked `seed: true` and have fixed ids, so running the script again overwrites them instead of adding copies.
+
 ### Carbon points on Firebase
 
 Points come from documents in the `exchanges` collection. The rules stop the app from writing them, so nobody can award themselves points. Until the hand-over flow and a Cloud Function exist, add one by hand to test: **Firestore → Start collection → `exchanges`**, with these fields:

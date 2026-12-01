@@ -37,4 +37,11 @@ describe('navigation', () => {
     expect(screen).toHavePathname('/item/2');
     expect(screen.getByText('Rugby jersey')).toBeTruthy();
   });
+
+  it('hides items that have already been swapped', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/' });
+
+    expect(screen.getByText('Denim jacket')).toBeTruthy();
+    expect(screen.queryByText('Silk scarf')).toBeNull(); // status Completed in the demo data
+  });
 });
