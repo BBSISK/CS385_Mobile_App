@@ -1,12 +1,14 @@
-# Backend: Firebase now, Supabase-ready
+# Backend: Supabase is the target, Firebase is interim
 
-MintedMU can run on three backends. One setting picks which:
+**Supabase is MintedMU's intended backend.** Firebase is an interim backend so the team can build and demo real features while the Supabase project is set up. The app is built so moving to Supabase changes one folder and one setting.
 
-| `EXPO_PUBLIC_BACKEND` | What runs                                               | Use it for                                   |
-| --------------------- | ------------------------------------------------------- | -------------------------------------------- |
-| _(not set)_ or `mock` | In-memory demo data, signed in as `username123`         | Tests, quick UI work, demos with no internet |
-| `firebase`            | Firebase Auth + Firestore (+ Storage on the Blaze plan) | The real app                                 |
-| `supabase`            | Empty slot that explains it isn't built yet             | Whoever builds the Supabase version          |
+One setting picks the backend:
+
+| `EXPO_PUBLIC_BACKEND` | What runs                                                       | Use it for                                    |
+| --------------------- | --------------------------------------------------------------- | --------------------------------------------- |
+| `supabase`            | **The intended backend.** Slot in place, to be built (CS385-66) | The final app                                 |
+| `firebase`            | Firebase Auth + Firestore + Storage                             | Interim: development and demos until Supabase |
+| _(not set)_ or `mock` | In-memory demo data, signed in as `username123`                 | Tests, quick UI work, demos with no internet  |
 
 ## How it's built so we can switch
 
@@ -32,7 +34,7 @@ Rules that keep the switch cheap:
 
 `src/backend/__tests__/contract.test.ts` checks these rules against the mock. A new backend should pass the same checks.
 
-## Setting up Firebase (about 15 minutes)
+## Setting up the interim Firebase backend (about 15 minutes)
 
 Auth and Firestore are free on the Spark plan. No card is needed.
 
@@ -82,6 +84,18 @@ A new Firestore is empty. To fill it with 4 demo students, 12 listings with phot
 
 The demo students all use the password `MintedMU-demo1`: `aoife.seed@mintedmu.test`, `cian.seed@…`, `niamh.seed@…` and `oisin.seed@…`. Log in as one to see the app from another student's side. Demo documents are marked `seed: true` and have fixed ids, so running the script again overwrites them instead of adding copies.
 
+### Swaps and points
+
+A swap goes **requested → accepted → completed** (or declined / cancelled). The rules for each step are in `src/lib/swaps.ts`, and `firestore.rules` enforces the same steps on the server:
+
+- Only the item's owner can accept or decline; either person can cancel before it's done.
+- Each person can only tick their **own** "confirmed" box.
+- When the second person confirms, one transaction marks the swap completed, writes `exchanges/{swap id}` and marks the item Completed. The rules only allow that exchange if the swap really is completed with both boxes ticked, and the fixed id means it can only be written once. So nobody can award themselves points.
+
+**After pulling this change, paste the new `firestore.rules` into Firestore → Rules and publish**, or requests will fail with "permission denied".
+
+To test both sides on one phone: request an item as yourself, sign out, log in as its owner (e.g. `aoife.seed@mintedmu.test` / `MintedMU-demo1`), accept and confirm in Wardrobe → Scheduled, then sign back in and confirm. In demo mode (no backend) you can do the same by logging in as `randomuser99@mumail.ie`.
+
 ### Carbon points on Firebase
 
 Points come from documents in the `exchanges` collection. The rules stop the app from writing them, so nobody can award themselves points. Until the hand-over flow and a Cloud Function exist, add one by hand to test: **Firestore → Start collection → `exchanges`**, with these fields:
@@ -103,7 +117,7 @@ Both people's Profile and side menu update straight away.
 | `items/{auto id}`     | every `Item` field except `id` and `uploaded`, plus `ownerId` (Auth uid) and `createdAt` (server time) |
 | `exchanges/{auto id}` | `CompletedExchange` fields (see `src/lib/ledger.ts`)                                                   |
 
-## Building the Supabase version later
+## Building the Supabase backend (the target)
 
 Fill in `src/backend/supabase/index.ts`. The comments there list which Supabase call matches each method. Then set `EXPO_PUBLIC_BACKEND=supabase`. Nothing in `src/app` or `src/api` changes.
 
