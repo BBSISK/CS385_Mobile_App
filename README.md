@@ -300,9 +300,9 @@ Individual engagement is assessed in the **6 project labs**. Each member's work 
 | Member        | Role                |
 | ------------- | ------------------- |
 | Barry Sisk    | Lead / Scrum Master |
-| Aisha Hussein | _TBC_               |
-| Sean Keane    | _TBC_               |
-| _TBC_         | _TBC_               |
+| Aisha Hussein | QA Admin            |
+| Sean Keane    | Front End Wireframe |
+| Adam O'Keeffe | Back End Supabase   |
 
 Roles: **Lead / Scrum Master**, **Frontend**, **Backend**, **QA / Design**. Everyone writes code, tests and comments.
 
