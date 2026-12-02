@@ -13,6 +13,9 @@
  * - Throw `BackendError` with a message a student can read when something fails.
  */
 import type { CompletedExchange } from '../lib/ledger';
+import type { Swap } from '../lib/swaps';
+
+export type { Swap, SwapStatus } from '../lib/swaps';
 
 /** Call to stop listening. */
 export type Unsubscribe = () => void;
@@ -39,6 +42,8 @@ export interface Item {
   imageCredit?: { photographer: string; source: string };
   /** The user who listed it. Missing on the old mock items. */
   ownerId?: string;
+  /** Their @username, shown on the listing and in swaps. */
+  ownerName?: string;
 }
 
 /** What a new listing needs. The backend adds the id, owner and upload time. */
@@ -85,12 +90,32 @@ export interface ExchangesRepository {
   ): Unsubscribe;
 }
 
+export interface SwapsRepository {
+  /** Swaps the user is giving or receiving in, newest first. */
+  subscribe(
+    userId: string,
+    onSwaps: (swaps: Swap[]) => void,
+    onError: (error: Error) => void,
+  ): Unsubscribe;
+  /** Saves a new request (status "requested") and returns it with its id. */
+  create(swap: Omit<Swap, 'id'>): Promise<Swap>;
+  /** Saves a reply or cancellation worked out by src/lib/swaps (only `status` changes). */
+  updateStatus(swap: Swap): Promise<void>;
+  /**
+   * Confirms the hand-over for `userId`, safely even if both people tap at the same moment.
+   * If this completes the swap, it must also, in the same step, record the exchange
+   * (id = swap id) and mark the item "Completed". Returns the updated swap.
+   */
+  confirm(swapId: string, userId: string): Promise<Swap>;
+}
+
 export interface Backend {
   name: 'mock' | 'firebase' | 'supabase';
   auth: AuthService;
   items: ItemsRepository;
   photos: PhotoStorage;
   exchanges: ExchangesRepository;
+  swaps: SwapsRepository;
 }
 
 /** An error with a message that's fine to show on screen. */

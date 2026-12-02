@@ -82,6 +82,18 @@ A new Firestore is empty. To fill it with 4 demo students, 12 listings with phot
 
 The demo students all use the password `MintedMU-demo1`: `aoife.seed@mintedmu.test`, `cian.seed@…`, `niamh.seed@…` and `oisin.seed@…`. Log in as one to see the app from another student's side. Demo documents are marked `seed: true` and have fixed ids, so running the script again overwrites them instead of adding copies.
 
+### Swaps and points
+
+A swap goes **requested → accepted → completed** (or declined / cancelled). The rules for each step are in `src/lib/swaps.ts`, and `firestore.rules` enforces the same steps on the server:
+
+- Only the item's owner can accept or decline; either person can cancel before it's done.
+- Each person can only tick their **own** "confirmed" box.
+- When the second person confirms, one transaction marks the swap completed, writes `exchanges/{swap id}` and marks the item Completed. The rules only allow that exchange if the swap really is completed with both boxes ticked, and the fixed id means it can only be written once. So nobody can award themselves points.
+
+**After pulling this change, paste the new `firestore.rules` into Firestore → Rules and publish**, or requests will fail with "permission denied".
+
+To test both sides on one phone: request an item as yourself, sign out, log in as its owner (e.g. `aoife.seed@mintedmu.test` / `MintedMU-demo1`), accept and confirm in Wardrobe → Scheduled, then sign back in and confirm. In demo mode (no backend) you can do the same by logging in as `randomuser99@mumail.ie`.
+
 ### Carbon points on Firebase
 
 Points come from documents in the `exchanges` collection. The rules stop the app from writing them, so nobody can award themselves points. Until the hand-over flow and a Cloud Function exist, add one by hand to test: **Firestore → Start collection → `exchanges`**, with these fields:

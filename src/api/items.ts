@@ -74,6 +74,7 @@ export async function addItem(draft: ListingDraft): Promise<Item> {
       status: 'Active',
       photos,
       image: photos[0],
+      ownerName: user.username,
     },
     user.id,
   );

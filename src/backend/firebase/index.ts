@@ -5,7 +5,8 @@
  *
  * Firestore layout (see docs/backend.md and firestore.rules):
  *   items/{itemId}          a listing: Item fields + ownerId + createdAt (server time)
- *   exchanges/{exchangeId}  a completed swap: CompletedExchange fields
+ *   swaps/{swapId}          a request and its progress: Swap fields (see src/lib/swaps.ts)
+ *   exchanges/{swapId}      a completed swap: CompletedExchange fields
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { FirebaseError, getApp, getApps, initializeApp } from 'firebase/app';
@@ -13,16 +14,22 @@ import * as firebaseAuth from 'firebase/auth';
 import {
   addDoc,
   collection,
+  doc,
   getFirestore,
   onSnapshot,
   orderBy,
   query,
+  QueryDocumentSnapshot,
+  runTransaction,
   serverTimestamp,
   Timestamp,
+  updateDoc,
+  where,
 } from 'firebase/firestore';
 import { getDownloadURL, getStorage, ref, uploadBytes } from 'firebase/storage';
 import { Platform } from 'react-native';
 import type { CompletedExchange } from '../../lib/ledger';
+import { confirmHandOver, exchangeFor, Swap, SwapError } from '../../lib/swaps';
 import {
   AppUser,
   Backend,
@@ -58,6 +65,8 @@ const friendlyMessages: Record<string, string> = {
 };
 
 function toBackendError(error: unknown): BackendError {
+  if (error instanceof BackendError) return error;
+  if (error instanceof SwapError) return new BackendError(error.message);
   if (error instanceof FirebaseError) {
     return new BackendError(
       friendlyMessages[error.code] ?? `Something went wrong (${error.code}).`,
@@ -167,6 +176,78 @@ export function createFirebaseBackend(): Backend {
         await uploadBytes(fileRef, blob, { contentType: blob.type || 'image/jpeg' });
         return getDownloadURL(fileRef);
       }),
+    },
+
+    swaps: {
+      subscribe(userId, onSwaps, onError) {
+        // Firestore can't OR two fields in one listener the rules allow, so listen twice.
+        const toSwap = (d: QueryDocumentSnapshot) => ({
+          ...(d.data() as Omit<Swap, 'id'>),
+          id: d.id,
+        });
+        let giving: Swap[] = [];
+        let receiving: Swap[] = [];
+        const send = () =>
+          onSwaps([...giving, ...receiving].sort((a, b) => b.createdAt.localeCompare(a.createdAt)));
+        const fail = (error: unknown) => onError(toBackendError(error));
+        const swaps = collection(db, 'swaps');
+        const stopGiving = onSnapshot(
+          query(swaps, where('giverId', '==', userId)),
+          (snap) => {
+            giving = snap.docs.map(toSwap);
+            send();
+          },
+          fail,
+        );
+        const stopReceiving = onSnapshot(
+          query(swaps, where('receiverId', '==', userId)),
+          (snap) => {
+            receiving = snap.docs.map(toSwap);
+            send();
+          },
+          fail,
+        );
+        return () => {
+          stopGiving();
+          stopReceiving();
+        };
+      },
+      create: wrap(async (newSwap: Omit<Swap, 'id'>) => {
+        const data = Object.fromEntries(
+          Object.entries(newSwap).filter(([, value]) => value !== undefined),
+        );
+        const ref = await addDoc(collection(db, 'swaps'), data);
+        return { ...newSwap, id: ref.id };
+      }),
+      updateStatus: wrap(async (swap: Swap) => {
+        await updateDoc(doc(db, 'swaps', swap.id), { status: swap.status });
+      }),
+      confirm: wrap((swapId: string, userId: string) =>
+        // A transaction re-reads the swap, so two people confirming at once can't lose a tap.
+        runTransaction(db, async (tx) => {
+          const swapRef = doc(db, 'swaps', swapId);
+          const snap = await tx.get(swapRef);
+          if (!snap.exists()) throw new BackendError('That swap no longer exists.');
+          const next = confirmHandOver(
+            { ...(snap.data() as Omit<Swap, 'id'>), id: snap.id },
+            userId,
+          );
+
+          tx.update(swapRef, {
+            giverConfirmed: next.giverConfirmed,
+            receiverConfirmed: next.receiverConfirmed,
+            status: next.status,
+            ...(next.completedAt ? { completedAt: next.completedAt } : {}),
+          });
+          if (next.status === 'completed') {
+            // Same step: record the points and take the item off the market.
+            const { id, ...exchange } = exchangeFor(next);
+            tx.set(doc(db, 'exchanges', id), exchange);
+            tx.update(doc(db, 'items', next.itemId), { status: 'Completed', swapId });
+          }
+          return next;
+        }),
+      ),
     },
 
     exchanges: {

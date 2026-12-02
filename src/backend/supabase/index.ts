@@ -15,6 +15,8 @@
  *   photos.upload                    supabase.storage.from('item-photos').upload(...)
  *   exchanges.subscribe              select from `exchanges` (+ realtime), or the
  *                                    `credit_ledger` table described in docs/carbon-data-spec.md
+ *   swaps.*                          a `swaps` table; do `confirm` in one Postgres function
+ *                                    (rpc) so the swap, exchange and item change together
  *
  * Convert snake_case columns to the camelCase fields in src/backend/types.ts here, so the rest
  * of the app never sees Supabase's shapes.
@@ -59,6 +61,21 @@ export function createSupabaseBackend(): Backend {
       subscribe(_onExchanges, onError) {
         onError(notBuilt('carbon ledger'));
         return () => {};
+      },
+    },
+    swaps: {
+      subscribe(_userId, _onSwaps, onError) {
+        onError(notBuilt('swaps'));
+        return () => {};
+      },
+      create: async () => {
+        throw notBuilt('requesting a swap');
+      },
+      updateStatus: async () => {
+        throw notBuilt('replying to a swap');
+      },
+      confirm: async () => {
+        throw notBuilt('confirming a swap');
       },
     },
   };
