@@ -1,10 +1,10 @@
 /**
- * Rules for listing a new item (the List screen).
+ * Rules for listing an item (the List and Edit screens).
  * Pure functions, so the rules are unit-tested and the screen only shows the messages.
  */
-import { isSubcategory } from './carbon';
+import { Department, departmentOf, isSubcategory } from './carbon';
 
-/** Who the item is for. Matches the Home screen filter chips (minus "All"). */
+/** Who a clothing or accessory item is for. Not asked for electricals or books. */
 export const LISTING_CATEGORIES = ['Women', 'Men', 'Sportswear', 'Designer'] as const;
 
 /** How worn the item is, best first. */
@@ -51,9 +51,35 @@ export const EMPTY_DRAFT: ListingDraft = {
 const oneOf = (list: readonly string[], value: string) => list.includes(value);
 
 /**
+ * Whether to ask "who it's for" (Women, Men…). Asked for clothes and accessories, and while no
+ * heading has been chosen yet (so a blank form still lists everything that's missing).
+ */
+export function needsWhoFor(department: Department | null): boolean {
+  return department === null || department === 'Clothes' || department === 'Accessories';
+}
+
+/** Whether to ask for a size: only for clothes (and while no heading has been chosen). */
+export function needsSize(department: Department | null): boolean {
+  return department === null || department === 'Clothes';
+}
+
+/**
+ * Clears fields that don't apply to the chosen heading, so a book isn't saved with an old
+ * "Women" or "M" left over from switching headings on the form.
+ */
+export function cleanDraft(draft: ListingDraft): ListingDraft {
+  const department = departmentOf(draft.subcategory);
+  return {
+    ...draft,
+    category: needsWhoFor(department) ? draft.category : '',
+    size: needsSize(department) ? draft.size : '',
+  };
+}
+
+/**
  * Checks a draft listing.
- * Photos are optional for now: real uploads arrive with Supabase Storage, and the item
- * card shows a placeholder until then.
+ * Photos are optional. "Who it's for" and size are only checked where they apply (see
+ * needsWhoFor and needsSize).
  * @param draft - the form values
  * @returns a message for each invalid field; `{}` when everything is fine
  */
@@ -76,10 +102,17 @@ export function validateListing(
     errors.description = `Keep the description under ${DESCRIPTION_MAX} characters`;
   }
 
-  if (!oneOf(LISTING_CATEGORIES, draft.category)) errors.category = 'Choose who it’s for';
+  const department = departmentOf(draft.subcategory);
+  if (needsWhoFor(department) && !oneOf(LISTING_CATEGORIES, draft.category)) {
+    errors.category = 'Choose who it’s for';
+  }
   if (!isSubcategory(draft.subcategory)) errors.subcategory = 'Choose the type of item';
   if (!oneOf(CONDITIONS, draft.condition)) errors.condition = 'Choose the condition';
-  if (!oneOf(SIZES, draft.size) && !(keepSize && draft.size === keepSize)) {
+  if (
+    needsSize(department) &&
+    !oneOf(SIZES, draft.size) &&
+    !(keepSize && draft.size === keepSize)
+  ) {
     errors.size = 'Choose a size';
   }
 

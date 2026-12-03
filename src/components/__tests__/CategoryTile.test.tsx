@@ -2,7 +2,8 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { PaperProvider } from 'react-native-paper';
 import CategoryTile from '../CategoryTile';
-import { browseCategories, categoryImages } from '../../constants/mockData';
+import { categoryImages } from '../../constants/mockData';
+import { TYPES_BY_DEPARTMENT } from '../../lib/carbon';
 
 describe('CategoryTile', () => {
   it('shows the category photo and name, and responds to a tap', async () => {
@@ -34,8 +35,9 @@ describe('CategoryTile', () => {
 });
 
 describe('Browse category photos', () => {
-  it('every Browse category has a JPEG photo and a credit', () => {
-    browseCategories.forEach((name) => {
+  it('every clothes type and bags have a JPEG photo and a credit', () => {
+    // Electrical and book types have no photos yet: their tiles show an icon instead.
+    [...TYPES_BY_DEPARTMENT.Clothes, 'Bags', 'Scarves & hats'].forEach((name) => {
       const photo = categoryImages[name];
       expect(photo).toBeDefined();
       expect(photo.image).toMatch(/^https:\/\/images\.unsplash\.com\/photo-.*fm=jpg/);

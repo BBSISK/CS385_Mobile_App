@@ -2,7 +2,13 @@
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { Button, HelperText, Text, TextInput } from 'react-native-paper';
-import { SUBCATEGORIES } from '../lib/carbon';
+import {
+  Department,
+  departmentOf,
+  DEPARTMENTS,
+  LEGACY_SUBCATEGORIES,
+  TYPES_BY_DEPARTMENT,
+} from '../lib/carbon';
 import {
   CONDITIONS,
   DESCRIPTION_MAX,
@@ -11,6 +17,9 @@ import {
   MAX_PHOTOS,
   SIZES,
   TITLE_LIMITS,
+  cleanDraft,
+  needsSize,
+  needsWhoFor,
   validateListing,
 } from '../lib/listing';
 import CarbonImpact from './CarbonImpact';
@@ -43,18 +52,41 @@ export default function ListingForm({ initial, submitLabel, onSubmit, resetOnSuc
   const keepSize = (SIZES as readonly string[]).includes(initial.size) ? undefined : initial.size;
   const sizeOptions = keepSize ? [keepSize, ...SIZES] : [...SIZES];
 
+  // First the heading (Clothes, Accessories, Electrical, Books), then the type under it. Only the
+  // types for the chosen heading are shown, so the list never gets too long.
+  const [department, setDepartment] = useState<Department | null>(
+    departmentOf(initial.subcategory),
+  );
+  const typeOptions: string[] = department ? [...TYPES_BY_DEPARTMENT[department]] : [];
+  // An older listing may use a type that's no longer offered (e.g. "Accessories"): keep it.
+  if (
+    department &&
+    (LEGACY_SUBCATEGORIES as readonly string[]).includes(initial.subcategory) &&
+    departmentOf(initial.subcategory) === department
+  ) {
+    typeOptions.push(initial.subcategory);
+  }
+
   const errors = triedToSubmit ? validateListing(draft, keepSize) : {};
   const set = <K extends keyof ListingDraft>(key: K, value: ListingDraft[K]) =>
     setDraft((d) => ({ ...d, [key]: value }));
 
+  const chooseDepartment = (next: string) => {
+    const d = next as Department;
+    if (d === department) return;
+    setDepartment(d);
+    set('subcategory', ''); // the old type belongs to the other heading
+  };
+
   async function submit() {
     setTriedToSubmit(true);
     if (Object.keys(validateListing(draft, keepSize)).length > 0) return;
+    const ready = cleanDraft(draft); // drop "who it's for" / size where they don't apply
 
     setSaving(true);
     setSaveError(null);
     try {
-      await onSubmit(draft);
+      await onSubmit(ready);
       if (resetOnSuccess) {
         setDraft(initial);
         setTriedToSubmit(false);
@@ -117,13 +149,21 @@ export default function ListingForm({ initial, submitLabel, onSubmit, resetOnSuc
         {errors.description && <HelperText type="error">{errors.description}</HelperText>}
       </View>
 
-      {label('Type of item')}
-      <ChipRow
-        options={[...SUBCATEGORIES]}
-        active={draft.subcategory}
-        onSelect={(v) => set('subcategory', v)}
-      />
-      {error(errors.subcategory)}
+      {label('What are you listing?')}
+      <ChipRow options={[...DEPARTMENTS]} active={department ?? ''} onSelect={chooseDepartment} />
+      {!department && error(errors.subcategory)}
+
+      {department && (
+        <>
+          {label('Type of item')}
+          <ChipRow
+            options={typeOptions}
+            active={draft.subcategory}
+            onSelect={(v) => set('subcategory', v)}
+          />
+          {error(errors.subcategory)}
+        </>
+      )}
 
       {/* Live estimate from the same calculator as Item detail; hidden until a type is chosen. */}
       {draft.subcategory !== '' && (
@@ -135,13 +175,18 @@ export default function ListingForm({ initial, submitLabel, onSubmit, resetOnSuc
         </View>
       )}
 
-      {label('Who it’s for')}
-      <ChipRow
-        options={[...LISTING_CATEGORIES]}
-        active={draft.category}
-        onSelect={(v) => set('category', v)}
-      />
-      {error(errors.category)}
+      {/* Shown once a heading is picked, and only where it applies. */}
+      {department && needsWhoFor(department) && (
+        <>
+          {label('Who it’s for')}
+          <ChipRow
+            options={[...LISTING_CATEGORIES]}
+            active={draft.category}
+            onSelect={(v) => set('category', v)}
+          />
+          {error(errors.category)}
+        </>
+      )}
 
       {label('Condition')}
       <ChipRow
@@ -151,9 +196,13 @@ export default function ListingForm({ initial, submitLabel, onSubmit, resetOnSuc
       />
       {error(errors.condition)}
 
-      {label('Size')}
-      <ChipRow options={sizeOptions} active={draft.size} onSelect={(v) => set('size', v)} />
-      {error(errors.size)}
+      {department && needsSize(department) && (
+        <>
+          {label('Size')}
+          <ChipRow options={sizeOptions} active={draft.size} onSelect={(v) => set('size', v)} />
+          {error(errors.size)}
+        </>
+      )}
 
       {label('Pickup on campus')}
       <View style={{ paddingHorizontal: 16 }}>

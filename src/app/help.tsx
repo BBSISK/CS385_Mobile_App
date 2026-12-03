@@ -7,11 +7,11 @@ import TopBar from '../components/TopBar';
 const FAQS = [
   {
     q: 'How do I list an item?',
-    a: 'Tap List in the bottom bar, add a photo, pick the type of item and a pick-up point. You’ll see how many points it’s worth before you post it.',
+    a: 'Tap List in the bottom bar, add a photo, choose what you’re listing (Clothes, Accessories, Electrical or Books) and the type of item, then a pick-up point. You’ll see how many points it’s worth before you post it.',
   },
   {
     q: 'What can I list?',
-    a: 'Clothing, shoes, bags and accessories for now. Books and electrical goods are planned for later.',
+    a: 'Clothes, accessories (bags, scarves, hats, belts), electricals (laptops, phones, kitchen appliances, lamps, mini fridges…) and books. Pick the heading first, then the type of item.',
   },
   {
     q: 'How does a swap work?',

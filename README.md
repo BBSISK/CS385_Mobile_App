@@ -2,7 +2,7 @@
 
 A free swap marketplace for Maynooth University students. Students give away things they no longer need to other students, and **earn carbon credits for every completed exchange**.
 
-The **MVP covers clothing**. Books, electrical goods, furniture and kitchenware will follow once the clothing loop works end to end.
+Items are listed under **four headings: Clothes, Accessories, Electrical and Books**. Furniture and kitchenware may follow.
 
 Built for **CS385 Mobile Apps Development** (Maynooth University, 2026–27) under the module theme **"A sustainable environment"**.
 
@@ -214,23 +214,37 @@ The Supabase tables, Row Level Security and `complete_exchange()` function for t
 Each clothing sub-category has a typical weight. The saving from a swap is:
 
 ```
-kg CO₂e saved = typical weight (kg) × 22.31 kg CO₂e per kg × 0.646
+kg CO₂e saved = typical weight (kg) × material factor (kg CO₂e per kg) × 0.646
 points        = round(kg CO₂e saved × 10)
 ```
 
-- **22.31 kg CO₂e per kg** is the UK government (BEIS/DESNZ) clothing factor, via Climatiq.
-- **0.646** is WRAP's displacement rate: about 65% of second-hand purchases replace buying new.
-- The estimate is deliberately conservative: it covers material production only, not transport, retail or washing.
+- **Material factors** are UK government (DESNZ 2026, "Material use", primary material production) figures: clothing 22.31 (via Climatiq), IT equipment 24.87, small electricals 5.65, fridges and freezers 4.36, and paper 1.34 for books (DESNZ's own "Books" row is blank).
+- **0.646** is WRAP's displacement rate for second-hand clothing: about 65% of second-hand purchases replace buying new. No figure is published for books or electricals, so the same rate is assumed.
+- The estimate is deliberately conservative: it covers material production only, not transport, retail, washing or (for books) printing.
 
-| Sub-category | kg CO₂e | Points |
-| ------------ | ------- | ------ |
-| Accessories  | 1.4     | 14     |
-| Tops         | 3.6     | 36     |
-| Dresses      | 4.3     | 43     |
-| Bottoms      | 7.2     | 72     |
-| Bags         | 8.6     | 86     |
-| Footwear     | 13.0    | 130    |
-| Outerwear    | 17.3    | 173    |
+| Heading     | Type                      | Weight  | Material factor      | kg CO₂e | Points |
+| ----------- | ------------------------- | ------- | -------------------- | ------- | ------ |
+| Clothes     | Tops                      | 0.25 kg | Clothing             | 3.6     | 36     |
+| Clothes     | Bottoms                   | 0.5 kg  | Clothing             | 7.2     | 72     |
+| Clothes     | Outerwear                 | 1.2 kg  | Clothing             | 17.3    | 173    |
+| Clothes     | Dresses                   | 0.3 kg  | Clothing             | 4.3     | 43     |
+| Clothes     | Footwear                  | 0.9 kg  | Clothing             | 13      | 130    |
+| Accessories | Bags                      | 0.6 kg  | Clothing             | 8.6     | 86     |
+| Accessories | Scarves & hats            | 0.15 kg | Clothing             | 2.2     | 22     |
+| Accessories | Belts & other             | 0.15 kg | Clothing             | 2.2     | 22     |
+| Electrical  | Laptops                   | 1.8 kg  | IT equipment         | 28.9    | 289    |
+| Electrical  | Tablets & e-readers       | 0.45 kg | IT equipment         | 7.2     | 72     |
+| Electrical  | Phones                    | 0.2 kg  | IT equipment         | 3.2     | 32     |
+| Electrical  | Monitors & IT accessories | 2.5 kg  | IT equipment         | 40.2    | 402    |
+| Electrical  | Headphones & speakers     | 0.4 kg  | Small electricals    | 1.5     | 15     |
+| Electrical  | Kitchen appliances        | 1.5 kg  | Small electricals    | 5.5     | 55     |
+| Electrical  | Lamps & fans              | 1.2 kg  | Small electricals    | 4.4     | 44     |
+| Electrical  | Mini fridges              | 15 kg   | Fridges and freezers | 42.3    | 423    |
+| Books       | Textbooks                 | 1.2 kg  | Paper                | 1       | 10     |
+| Books       | Hardbacks                 | 0.7 kg  | Paper                | 0.6     | 6      |
+| Books       | Paperbacks                | 0.3 kg  | Paper                | 0.3     | 3      |
+
+The older single type "Accessories" still works for existing listings (1.4 kg, 14 points) but is no longer offered.
 
 **Rules:** both the giver and the receiver earn the full points; campus totals count each exchange's CO₂e once; credits are awarded once only per exchange and user.
 

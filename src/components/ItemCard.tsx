@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { IconButton, Text, useTheme } from 'react-native-paper';
+import { iconForType } from '../constants/itemTypes';
 import ItemImage from './ItemImage';
 
 type Props = {
@@ -30,7 +31,11 @@ export default function ItemCard({ item, showLike = true, onEdit }: Props) {
           overflow: 'hidden', // clip the photo to the rounded corners
         }}
       >
-        <ItemImage uri={item.image} label={item.title} />
+        <ItemImage
+          uri={item.image}
+          label={item.title}
+          placeholderIcon={iconForType(item.subcategory)}
+        />
         {onEdit && (
           <IconButton
             icon="pencil-outline"
@@ -57,7 +62,7 @@ export default function ItemCard({ item, showLike = true, onEdit }: Props) {
         {item.title}
       </Text>
       <Text variant="labelLarge" style={{ marginLeft: 12 }}>
-        {item.condition} · {item.size}
+        {[item.condition, item.size].filter(Boolean).join(' · ')}
       </Text>
     </Pressable>
   );

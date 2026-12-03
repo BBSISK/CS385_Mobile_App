@@ -12,12 +12,14 @@ import {
   POINTS_PER_KG,
   Subcategory,
   SUBCATEGORIES,
+  DEPARTMENTS,
+  departmentOf,
+  LISTABLE_SUBCATEGORIES,
 } from '../carbon';
-import { browseCategories } from '../../constants/mockData';
 
 describe('carbon factor table', () => {
-  it('has an entry for every sub-category the Browse screen shows', () => {
-    browseCategories.forEach((name) => {
+  it('has an entry for every type the Browse and List screens show', () => {
+    LISTABLE_SUBCATEGORIES.forEach((name) => {
       expect(isSubcategory(name)).toBe(true);
       expect(CARBON_FACTORS[name as Subcategory]).toBeDefined();
     });
@@ -44,10 +46,12 @@ describe('clothing emission factor', () => {
     );
   });
 
-  it('is used for every clothing sub-category', () => {
-    SUBCATEGORIES.forEach((s) => {
-      expect(CARBON_FACTORS[s].kgCo2ePerKg).toBe(CLOTHING_KG_CO2E_PER_KG);
-    });
+  it('is used for every clothes and accessories type', () => {
+    SUBCATEGORIES.filter((s) => ['Clothes', 'Accessories'].includes(departmentOf(s)!)).forEach(
+      (s) => {
+        expect(CARBON_FACTORS[s].kgCo2ePerKg).toBe(CLOTHING_KG_CO2E_PER_KG);
+      },
+    );
   });
 });
 
@@ -77,7 +81,7 @@ describe('estimateCo2e', () => {
   it('uses a custom factor table when one is passed in (e.g. from Supabase)', () => {
     const custom: Record<Subcategory, CarbonFactor> = {
       ...CARBON_FACTORS,
-      Tops: { weightKg: 1, kgCo2ePerKg: 10 },
+      Tops: { weightKg: 1, kgCo2ePerKg: 10, factorName: 'Clothing' },
     };
     expect(estimateCo2e('Tops', custom)).toBeCloseTo(10 * DISPLACEMENT_RATE);
   });
@@ -112,5 +116,40 @@ describe('estimateImpact', () => {
 
   it('returns null for an unsupported sub-category so screens can hide it', () => {
     expect(estimateImpact('Hats')).toBeNull();
+  });
+});
+
+describe('departments and non-clothing items', () => {
+  it('puts every listable type under exactly one heading', () => {
+    for (const type of LISTABLE_SUBCATEGORIES) {
+      expect(DEPARTMENTS.filter((d) => departmentOf(type) === d)).toHaveLength(1);
+    }
+    expect(departmentOf('Laptops')).toBe('Electrical');
+    expect(departmentOf('Textbooks')).toBe('Books');
+    expect(departmentOf('Spaceships')).toBeNull();
+  });
+
+  it('keeps the old "Accessories" type working, under the Accessories heading', () => {
+    expect(isSubcategory('Accessories')).toBe(true);
+    expect(departmentOf('Accessories')).toBe('Accessories');
+    expect(LISTABLE_SUBCATEGORIES).not.toContain('Accessories');
+    expect(estimateImpact('Accessories')).toEqual({ kgCo2e: 1.4, points: 14 }); // unchanged
+  });
+
+  it('uses the official DESNZ 2026 factors for electricals and books', () => {
+    expect(CARBON_FACTORS.Laptops.kgCo2ePerKg).toBeCloseTo(24.865, 3); // IT equipment
+    expect(CARBON_FACTORS['Kitchen appliances'].kgCo2ePerKg).toBeCloseTo(5.648, 3); // small
+    expect(CARBON_FACTORS['Mini fridges'].kgCo2ePerKg).toBeCloseTo(4.363, 3); // fridges
+    expect(CARBON_FACTORS.Textbooks.kgCo2ePerKg).toBeCloseTo(1.344, 3); // paper
+  });
+
+  it.each([
+    ['Laptops', 28.9, 289],
+    ['Phones', 3.2, 32],
+    ['Mini fridges', 42.3, 423],
+    ['Textbooks', 1, 10],
+    ['Paperbacks', 0.3, 3],
+  ])('gives %s %p kg CO₂e and %p points', (type, kg, points) => {
+    expect(estimateImpact(type)).toEqual({ kgCo2e: kg, points });
   });
 });
