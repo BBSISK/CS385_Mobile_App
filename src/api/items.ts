@@ -97,6 +97,43 @@ export async function addItem(draft: ListingDraft): Promise<Item> {
   );
 }
 
+/**
+ * Saves the owner's edits to their listing. Photos already online are kept as they are; only
+ * newly added ones are uploaded.
+ * @param item - the listing as it is now
+ * @param draft - the edited form values (already checked with validateListing)
+ * @throws BackendError if it isn't yours, has been swapped, or a photo didn't upload
+ */
+export async function updateItem(item: Item, draft: ListingDraft): Promise<void> {
+  const user = backend.auth.currentUser();
+  if (!user) throw new BackendError('Sign in to edit your listing.');
+  if (item.ownerId !== user.id) throw new BackendError('You can only edit your own listings.');
+  if (item.status !== 'Active') {
+    throw new BackendError('This item has already been swapped, so it can’t be edited.');
+  }
+
+  const photos = await Promise.all(
+    draft.photos.map((uri) =>
+      /^https:\/\//.test(uri) || item.photos?.includes(uri) || item.image === uri
+        ? uri
+        : backend.photos.upload(uri, user.id),
+    ),
+  );
+  checkPhotosAreShared(photos, backend.name);
+
+  await backend.items.update(item.id, {
+    title: draft.title.trim(),
+    description: draft.description.trim(),
+    category: draft.category,
+    subcategory: draft.subcategory,
+    condition: draft.condition,
+    size: draft.size,
+    pickup: draft.pickup.trim(),
+    photos,
+    image: photos[0],
+  });
+}
+
 /** Puts the mock items back and signs the demo user in again. For tests only. */
 export function resetItems() {
   mockBackend.reset();

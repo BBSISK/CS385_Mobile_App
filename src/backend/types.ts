@@ -49,6 +49,21 @@ export interface Item {
 /** What a new listing needs. The backend adds the id, owner and upload time. */
 export type NewItem = Omit<Item, 'id' | 'uploaded' | 'ownerId'>;
 
+/** The fields an owner can change when editing a listing (not its owner, status or id). */
+export const EDITABLE_ITEM_FIELDS = [
+  'title',
+  'description',
+  'category',
+  'subcategory',
+  'condition',
+  'size',
+  'pickup',
+  'photos',
+  'image',
+] as const;
+
+export type ItemChanges = Pick<Item, (typeof EDITABLE_ITEM_FIELDS)[number]>;
+
 /** The signed-in student. */
 export interface AppUser {
   id: string;
@@ -72,6 +87,11 @@ export interface ItemsRepository {
   subscribe(onItems: (items: Item[]) => void, onError: (error: Error) => void): Unsubscribe;
   /** Saves a new listing owned by `ownerId` and returns it with its new id. */
   create(item: NewItem, ownerId: string): Promise<Item>;
+  /**
+   * Saves the owner's edits to an active listing. `image` undefined means "no photo".
+   * The server must refuse it for anyone but the owner (see firestore.rules).
+   */
+  update(itemId: string, changes: ItemChanges): Promise<void>;
 }
 
 export interface PhotoStorage {

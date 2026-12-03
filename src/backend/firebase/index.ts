@@ -14,6 +14,7 @@ import * as firebaseAuth from 'firebase/auth';
 import {
   addDoc,
   collection,
+  deleteField,
   doc,
   getFirestore,
   onSnapshot,
@@ -36,6 +37,7 @@ import {
   BackendError,
   formatUploaded,
   Item,
+  ItemChanges,
   NewItem,
   usernameFromEmail,
 } from '../types';
@@ -164,6 +166,14 @@ export function createFirebaseBackend(): Backend {
           createdAt: serverTimestamp(),
         });
         return { ...newItem, id: doc.id, ownerId, uploaded: 'Just now' };
+      }),
+      update: wrap(async (itemId: string, changes: ItemChanges) => {
+        // Firestore rejects `undefined`, so a removed main photo is deleted from the document.
+        await updateDoc(doc(db, 'items', itemId), {
+          ...changes,
+          description: changes.description ?? '',
+          image: changes.image ?? deleteField(),
+        });
       }),
     },
 

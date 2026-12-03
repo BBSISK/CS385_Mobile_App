@@ -57,7 +57,11 @@ const oneOf = (list: readonly string[], value: string) => list.includes(value);
  * @param draft - the form values
  * @returns a message for each invalid field; `{}` when everything is fine
  */
-export function validateListing(draft: ListingDraft): ListingErrors {
+export function validateListing(
+  draft: ListingDraft,
+  /** When editing: the listing's current size, allowed even if it isn't one of SIZES (e.g. "10"). */
+  keepSize?: string,
+): ListingErrors {
   const errors: ListingErrors = {};
   const title = draft.title.trim();
   const pickup = draft.pickup.trim();
@@ -75,7 +79,9 @@ export function validateListing(draft: ListingDraft): ListingErrors {
   if (!oneOf(LISTING_CATEGORIES, draft.category)) errors.category = 'Choose who it’s for';
   if (!isSubcategory(draft.subcategory)) errors.subcategory = 'Choose the type of item';
   if (!oneOf(CONDITIONS, draft.condition)) errors.condition = 'Choose the condition';
-  if (!oneOf(SIZES, draft.size)) errors.size = 'Choose a size';
+  if (!oneOf(SIZES, draft.size) && !(keepSize && draft.size === keepSize)) {
+    errors.size = 'Choose a size';
+  }
 
   if (pickup.length < PICKUP_LIMITS.min) {
     errors.pickup = 'Say where on campus to pick it up';
@@ -86,6 +92,30 @@ export function validateListing(draft: ListingDraft): ListingErrors {
   if (draft.photos.length > MAX_PHOTOS) errors.photos = `Add up to ${MAX_PHOTOS} photos`;
 
   return errors;
+}
+
+/** The form values for an existing listing, so it can be edited. */
+export function draftFromItem(item: {
+  title: string;
+  description: string;
+  category: string;
+  subcategory: string;
+  condition: string;
+  size: string;
+  pickup: string;
+  photos?: string[];
+  image?: string;
+}): ListingDraft {
+  return {
+    title: item.title,
+    description: item.description ?? '',
+    category: item.category,
+    subcategory: item.subcategory,
+    condition: item.condition,
+    size: item.size,
+    pickup: item.pickup,
+    photos: item.photos?.length ? [...item.photos] : item.image ? [item.image] : [],
+  };
 }
 
 /** True when the draft has no errors. */

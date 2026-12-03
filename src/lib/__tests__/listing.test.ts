@@ -7,6 +7,7 @@ import {
   MAX_PHOTOS,
   TITLE_LIMITS,
   validateListing,
+  draftFromItem,
 } from '../listing';
 
 const valid: ListingDraft = {
@@ -69,5 +70,38 @@ describe('validateListing', () => {
   it('rejects more than the maximum number of photos', () => {
     const photos = Array.from({ length: MAX_PHOTOS + 1 }, (_, i) => `file:///${i}.jpg`);
     expect(validateListing({ ...valid, photos }).photos).toBeDefined();
+  });
+});
+
+describe('editing an existing listing', () => {
+  const item = {
+    title: 'Blue jeans',
+    description: 'Worn twice',
+    category: 'Women',
+    subcategory: 'Bottoms',
+    condition: 'Like new',
+    size: '10',
+    pickup: 'Library',
+    image: 'https://example.com/a.jpg',
+  };
+
+  it('fills the form from the listing, using its photo', () => {
+    expect(draftFromItem(item)).toEqual({
+      title: 'Blue jeans',
+      description: 'Worn twice',
+      category: 'Women',
+      subcategory: 'Bottoms',
+      condition: 'Like new',
+      size: '10',
+      pickup: 'Library',
+      photos: ['https://example.com/a.jpg'],
+    });
+  });
+
+  it('keeps a size that isn’t on the form, only when it’s the listing’s own size', () => {
+    const draft = draftFromItem(item);
+    expect(validateListing(draft).size).toBe('Choose a size');
+    expect(validateListing(draft, '10').size).toBeUndefined();
+    expect(validateListing({ ...draft, size: '14' }, '10').size).toBe('Choose a size');
   });
 });
