@@ -8,6 +8,7 @@ import {
   TITLE_LIMITS,
   validateListing,
   draftFromItem,
+  cleanDraft,
 } from '../listing';
 
 const valid: ListingDraft = {
@@ -103,5 +104,36 @@ describe('editing an existing listing', () => {
     expect(validateListing(draft).size).toBe('Choose a size');
     expect(validateListing(draft, '10').size).toBeUndefined();
     expect(validateListing({ ...draft, size: '14' }, '10').size).toBe('Choose a size');
+  });
+});
+
+describe('electricals and books', () => {
+  const laptop = {
+    title: 'Dell laptop',
+    description: '',
+    category: '',
+    subcategory: 'Laptops',
+    condition: 'Good',
+    size: '',
+    pickup: 'Library',
+    photos: [],
+  };
+
+  it('doesn’t ask who it’s for or a size', () => {
+    expect(validateListing(laptop)).toEqual({});
+    expect(validateListing({ ...laptop, subcategory: 'Textbooks' })).toEqual({});
+  });
+
+  it('asks who it’s for, but not a size, for accessories', () => {
+    const bag = { ...laptop, subcategory: 'Bags' };
+    expect(Object.keys(validateListing(bag))).toEqual(['category']);
+    expect(validateListing({ ...bag, category: 'Women' })).toEqual({});
+  });
+
+  it('clears leftover clothing fields when the item is a book', () => {
+    const book = { ...laptop, subcategory: 'Paperbacks', category: 'Women', size: 'M' };
+    expect(cleanDraft(book)).toMatchObject({ category: '', size: '' });
+    const top = { ...laptop, subcategory: 'Tops', category: 'Men', size: 'L' };
+    expect(cleanDraft(top)).toMatchObject({ category: 'Men', size: 'L' });
   });
 });

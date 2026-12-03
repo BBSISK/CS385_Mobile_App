@@ -1,5 +1,3 @@
-export const categories = ['All', 'Women', 'Men', 'Sportswear', 'Designer'];
-
 /**
  * Builds a phone-sized Unsplash image URL (600 px wide, compressed) from a photo ID.
  * `fm=jpg` forces JPEG: with `auto=format` Unsplash may send AVIF, which Expo Go on Android
@@ -10,19 +8,10 @@ export const categories = ['All', 'Women', 'Men', 'Sportswear', 'Designer'];
 export const unsplash = (photoId: string) =>
   `https://images.unsplash.com/${photoId}?w=600&q=70&fm=jpg&fit=crop`;
 
-export const browseCategories = [
-  'Tops',
-  'Bottoms',
-  'Outerwear',
-  'Dresses',
-  'Footwear',
-  'Accessories',
-  'Bags',
-];
-
 /**
  * Photo for each Browse category tile (free under the Unsplash License; see docs/image-credits.md).
- * Accessories reuses the silk scarf photo.
+ * "Scarves & hats" (and the older "Accessories" type) use the silk scarf photo. Electrical and
+ * book types have no photo yet: their tiles show an icon instead.
  */
 export const categoryImages: Record<
   string,
@@ -67,6 +56,8 @@ export const categoryImages: Record<
     source: 'https://unsplash.com/photos/a-textured-leather-tote-bag-with-tan-handles-A3CTF4T_erU',
   },
 };
+
+categoryImages['Scarves & hats'] = categoryImages.Accessories;
 
 export const items = [
   {

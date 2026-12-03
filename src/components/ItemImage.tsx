@@ -11,6 +11,8 @@ type Props = {
   label: string;
   /** Size of the placeholder icon. */
   iconSize?: number;
+  /** Placeholder icon name, e.g. "laptop" for an electrical item without a photo. */
+  placeholderIcon?: string;
 };
 
 /**
@@ -18,7 +20,12 @@ type Props = {
  * Shows the shape icon when an item has no photo, or when the photo fails to load
  * (e.g. no internet), so a card is never left blank.
  */
-export default function ItemImage({ uri, label, iconSize = 64 }: Props) {
+export default function ItemImage({
+  uri,
+  label,
+  iconSize = 64,
+  placeholderIcon = 'shape-outline',
+}: Props) {
   const theme = useTheme();
   const [failed, setFailed] = useState(false);
 
@@ -28,7 +35,7 @@ export default function ItemImage({ uri, label, iconSize = 64 }: Props) {
         accessibilityLabel={`${label} (no photo)`}
         style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}
       >
-        <Icon source="shape-outline" size={iconSize} color={theme.colors.outline} />
+        <Icon source={placeholderIcon} size={iconSize} color={theme.colors.outline} />
       </View>
     );
   }

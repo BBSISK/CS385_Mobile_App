@@ -6,6 +6,7 @@ import { Button, Chip, Divider, IconButton, Snackbar, Text, useTheme } from 'rea
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import CarbonImpact from '../../components/CarbonImpact';
 import ItemImage from '../../components/ItemImage';
+import { iconForType } from '../../constants/itemTypes';
 import { useAuth } from '../../api/auth';
 import { useIsMine, useItem } from '../../api/items';
 import { requestSwap, useMyRequestFor, useMySwaps } from '../../api/swaps';
@@ -61,7 +62,12 @@ export default function ItemDetail() {
             overflow: 'hidden', // clip the photo to the rounded corners
           }}
         >
-          <ItemImage uri={item.image} label={item.title} iconSize={96} />
+          <ItemImage
+            uri={item.image}
+            label={item.title}
+            iconSize={96}
+            placeholderIcon={iconForType(item.subcategory)}
+          />
           <IconButton
             icon={liked ? 'heart' : 'heart-outline'}
             mode="contained"
@@ -74,7 +80,7 @@ export default function ItemDetail() {
         <View style={{ paddingHorizontal: 16, paddingTop: 16 }}>
           <Text variant="titleLarge">{item.title}</Text>
           <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant, marginTop: 4 }}>
-            {item.condition} · {item.size} · Uploaded {item.uploaded}
+            {[item.condition, item.size, `Uploaded ${item.uploaded}`].filter(Boolean).join(' · ')}
             {item.ownerName && !isMine ? ` · by @${item.ownerName}` : ''}
           </Text>
 

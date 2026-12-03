@@ -6,7 +6,9 @@ import ChipRow from '../components/ChipRow';
 import ItemCard from '../components/ItemCard';
 import TopBar from '../components/TopBar';
 import { useItems } from '../api/items';
-import { categories } from '../constants/mockData';
+import { departmentOf, DEPARTMENTS } from '../lib/carbon';
+
+const FILTERS = ['All', ...DEPARTMENTS];
 
 export default function HomeScreen() {
   const [query, setQuery] = useState('');
@@ -16,7 +18,7 @@ export default function HomeScreen() {
   const shown = items.filter(
     (i) =>
       i.status !== 'Completed' && // already swapped: nothing left to request
-      (category === 'All' || i.category === category) &&
+      (category === 'All' || departmentOf(i.subcategory) === category) &&
       i.title.toLowerCase().includes(query.toLowerCase()),
   );
 
@@ -29,7 +31,7 @@ export default function HomeScreen() {
         onChangeText={setQuery}
         style={{ margin: 16 }}
       />
-      <ChipRow options={categories} active={category} onSelect={setCategory} />
+      <ChipRow options={FILTERS} active={category} onSelect={setCategory} />
       <FlatList
         style={{ marginTop: 16 }}
         data={shown}

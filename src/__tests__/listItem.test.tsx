@@ -20,6 +20,7 @@ const APP_DIR = './src/app';
 
 async function fillValidForm() {
   await fireEvent.changeText(screen.getByTestId('title-input'), 'Grey hoodie');
+  await fireEvent.press(screen.getByText('Clothes'));
   await fireEvent.press(screen.getByText('Tops'));
   await fireEvent.press(screen.getByText('Men'));
   await fireEvent.press(screen.getByText('Good'));
@@ -45,6 +46,7 @@ describe('List screen', () => {
     await renderRouter(APP_DIR, { initialUrl: '/list' });
     expect(screen.queryByText(/kg CO₂e/)).toBeNull();
 
+    await fireEvent.press(screen.getByText('Clothes'));
     await fireEvent.press(screen.getByText('Outerwear'));
 
     const { kgCo2e, points } = estimateImpact('Outerwear')!;
@@ -72,5 +74,39 @@ describe('List screen', () => {
 
     await act(() => router.push('/'));
     expect(screen.getByText('Grey hoodie')).toBeTruthy();
+  });
+
+  it('lists a book without asking who it’s for or a size, and Home can filter to it', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/list' });
+
+    await fireEvent.changeText(screen.getByTestId('title-input'), 'Intro to Java');
+    await fireEvent.press(screen.getByText('Books'));
+    expect(screen.queryByText('Who it’s for')).toBeNull();
+    expect(screen.queryByText('Size')).toBeNull();
+
+    await fireEvent.press(screen.getByText('Textbooks'));
+    const { kgCo2e, points } = estimateImpact('Textbooks')!;
+    expect(screen.getByText(`Saves ~${kgCo2e} kg CO₂e · Earns ${points} points`)).toBeTruthy();
+
+    await fireEvent.press(screen.getByText('Good'));
+    await fireEvent.changeText(screen.getByTestId('pickup-input'), 'Eolas Building, 2pm');
+    await fireEvent.press(screen.getByText('List item'));
+
+    expect(screen).toHavePathname('/item/7');
+    expect(screen.getByText('Intro to Java')).toBeTruthy();
+
+    await act(() => router.push('/'));
+    await fireEvent.press(screen.getByText('Books'));
+    expect(screen.getByText('Intro to Java')).toBeTruthy();
+    expect(screen.queryByText('Denim jacket')).toBeNull(); // clothes are filtered out
+  });
+
+  it('only shows the types for the chosen heading', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/list' });
+    expect(screen.queryByText('Laptops')).toBeNull();
+
+    await fireEvent.press(screen.getByText('Electrical'));
+    expect(screen.getByText('Laptops')).toBeTruthy();
+    expect(screen.queryByText('Tops')).toBeNull();
   });
 });
