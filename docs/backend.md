@@ -63,7 +63,7 @@ Each teammate needs the same `.env.local`. Share it privately, not through git: 
 
 ### Photos (optional, needs the Blaze plan)
 
-Cloud Storage for Firebase only works on the pay-as-you-go **Blaze** plan. It has a free allowance, but Google asks for a card. Without it, listings still work, but each photo stays on the phone that took it, so other students see the item with no picture.
+Cloud Storage for Firebase only works on the pay-as-you-go **Blaze** plan. It has a free allowance, but Google asks for a card. Without it, items can still be listed without photos; the app refuses a listing with photos (with a clear message) rather than saving a photo address that only works on the phone that took it. It also does this if `EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET` is missing or empty, so check `.env.local` and Render have it set exactly once.
 
 To turn photos on: upgrade to Blaze (set a budget alert of €1) → **Build → Storage → Get started** → paste `storage.rules` into the **Rules** tab → **Publish** → copy the bucket name (e.g. `mintedmu.firebasestorage.app`) into `EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET` → restart Expo with `-c`.
 
