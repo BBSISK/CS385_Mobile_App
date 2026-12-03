@@ -106,15 +106,26 @@ export default function ItemDetail() {
         // You can't request or like your own listing.
         <View style={{ flexDirection: 'row', gap: 12, padding: 16, alignItems: 'center' }}>
           <Chip icon="account-check-outline">Your listing</Chip>
-          <Button
-            mode="contained-tonal"
-            style={{ flex: 1 }}
-            onPress={() =>
-              router.navigate({ pathname: '/wardrobe', params: { section: 'My items' } })
-            }
-          >
-            See your items
-          </Button>
+          {item.status === 'Active' ? (
+            <Button
+              mode="contained"
+              icon="pencil-outline"
+              style={{ flex: 1 }}
+              onPress={() => router.push({ pathname: '/edit/[id]', params: { id: item.id } })}
+            >
+              Edit listing
+            </Button>
+          ) : (
+            <Button
+              mode="contained-tonal"
+              style={{ flex: 1 }}
+              onPress={() =>
+                router.navigate({ pathname: '/wardrobe', params: { section: 'My items' } })
+              }
+            >
+              See your items
+            </Button>
+          )}
         </View>
       ) : myRequest ? (
         // Already asked: show where the swap is up to, with the next step.

@@ -90,7 +90,18 @@ export default function Wardrobe() {
               numColumns={2}
               columnWrapperStyle={{ justifyContent: 'space-between' }}
               contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24 }}
-              renderItem={({ item }) => <ItemCard item={item} showLike={status === 'Liked'} />}
+              renderItem={({ item }) => (
+                <ItemCard
+                  item={item}
+                  showLike={status === 'Liked'}
+                  // Your own active listings can be edited straight from here.
+                  onEdit={
+                    status === 'Active'
+                      ? () => router.push({ pathname: '/edit/[id]', params: { id: item.id } })
+                      : undefined
+                  }
+                />
+              )}
               ListEmptyComponent={
                 status === 'Active' ? (
                   <View style={{ alignItems: 'center', gap: 12 }}>

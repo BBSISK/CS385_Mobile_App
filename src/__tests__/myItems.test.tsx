@@ -33,12 +33,20 @@ describe('My items', () => {
 });
 
 describe('Item detail', () => {
-  it('shows "Your listing" instead of Request on your own item', async () => {
+  it('shows "Your listing" and Edit instead of Request on your own item', async () => {
     await renderRouter(APP_DIR, { initialUrl: '/item/5' });
 
     expect(screen.getByText('Your listing')).toBeTruthy();
     expect(screen.queryByText('Request')).toBeNull();
 
+    await fireEvent.press(screen.getByText('Edit listing'));
+    expect(screen).toHavePathname('/edit/5');
+  });
+
+  it('links a swapped item of yours back to Wardrobe instead of Edit', async () => {
+    await renderRouter(APP_DIR, { initialUrl: '/item/4' }); // Silk scarf: already swapped
+
+    expect(screen.queryByText('Edit listing')).toBeNull();
     await fireEvent.press(screen.getByText('See your items'));
     expect(screen).toHavePathname('/wardrobe');
   });

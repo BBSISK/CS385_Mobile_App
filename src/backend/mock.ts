@@ -132,9 +132,13 @@ function createMockBackend(): Backend & { reset(): void } {
         emitItems();
         return item;
       },
+      async update(itemId, changes) {
+        items = items.map((i) => (i.id === itemId ? { ...i, ...changes } : i));
+        emitItems();
+      },
     },
 
-    // No file storage: the photo stays on the phone.
+    // No file storage: the photo stays on the phone (fine, since demo data is never shared).
     photos: { upload: async (localUri) => localUri },
 
     exchanges: {

@@ -39,7 +39,8 @@ service cloud.firestore {
     }
 
     // ---------- Listings ----------
-    // Any signed-in student can browse; you can only create, edit or delete your own.
+    // Any signed-in student can browse; you can only create, edit or delete your own, and only
+    // edit it while it's still available (status stays "Active").
     // One exception: either person in a swap can mark the item "Completed" in the same step
     // that completes the swap (the getAfter check sees the swap as it will be after this write).
     match /items/{itemId} {
@@ -48,7 +49,12 @@ service cloud.firestore {
         && request.resource.data.ownerId == uid()
         && validItem(request.resource.data);
       allow update: if signedIn() && (
-        (resource.data.ownerId == uid() && request.resource.data.ownerId == resource.data.ownerId)
+        // the owner edits an available listing: only these fields, and it must still be valid
+        (resource.data.ownerId == uid()
+          && resource.data.status == 'Active'
+          && changesOnly(['title', 'description', 'category', 'subcategory', 'condition',
+                          'size', 'pickup', 'photos', 'image'])
+          && validItem(request.resource.data))
         || (
           changesOnly(['status', 'swapId'])
           && request.resource.data.status == 'Completed'

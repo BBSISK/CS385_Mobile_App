@@ -12,6 +12,7 @@
  *   items.subscribe                  select from `items` order by created_at desc,
  *                                    then a realtime channel on `items` to re-send the list
  *   items.create                     insert into `items` (owner_id = auth.uid()) returning *
+ *   items.update                     update `items` set … where id = ? (RLS: owner only)
  *   photos.upload                    supabase.storage.from('item-photos').upload(...)
  *   exchanges.subscribe              select from `exchanges` (+ realtime), or the
  *                                    `credit_ledger` table described in docs/carbon-data-spec.md
@@ -50,6 +51,9 @@ export function createSupabaseBackend(): Backend {
       },
       create: async () => {
         throw notBuilt('listing an item');
+      },
+      update: async () => {
+        throw notBuilt('editing a listing');
       },
     },
     photos: {

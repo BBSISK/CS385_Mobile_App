@@ -14,6 +14,7 @@ import * as firebaseAuth from 'firebase/auth';
 import {
   addDoc,
   collection,
+  deleteField,
   doc,
   getFirestore,
   onSnapshot,
@@ -36,6 +37,7 @@ import {
   BackendError,
   formatUploaded,
   Item,
+  ItemChanges,
   NewItem,
   usernameFromEmail,
 } from '../types';
@@ -104,7 +106,7 @@ export function createFirebaseBackend(): Backend {
   const app = getApps().length ? getApp() : initializeApp(config);
   const auth = createAuth(app);
   const db = getFirestore(app);
-  // Storage needs the Blaze plan. Without a bucket, photos stay on the phone.
+  // Storage needs the Blaze plan. Without a bucket, listings with photos are refused (see below).
   const storage = config.storageBucket ? getStorage(app) : null;
 
   const wrap =
@@ -165,11 +167,25 @@ export function createFirebaseBackend(): Backend {
         });
         return { ...newItem, id: doc.id, ownerId, uploaded: 'Just now' };
       }),
+      update: wrap(async (itemId: string, changes: ItemChanges) => {
+        // Firestore rejects `undefined`, so a removed main photo is deleted from the document.
+        await updateDoc(doc(db, 'items', itemId), {
+          ...changes,
+          description: changes.description ?? '',
+          image: changes.image ?? deleteField(),
+        });
+      }),
     },
 
     photos: {
       upload: wrap(async (localUri: string, ownerId: string) => {
-        if (!storage) return localUri;
+        if (!storage) {
+          // Saving the phone's own file address would show a broken photo to everyone else.
+          throw new BackendError(
+            'Photo uploads aren’t set up on this version of the app. Remove the photos to list ' +
+              'without them, or ask the team to set EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET.',
+          );
+        }
         const blob = await (await fetch(localUri)).blob();
         const name = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
         const fileRef = ref(storage, `items/${ownerId}/${name}`);
