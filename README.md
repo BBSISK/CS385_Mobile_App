@@ -139,6 +139,10 @@ cp .env.example .env.local
 
 Fill in the values (ask the team; `.env.local` is never committed) and restart Expo with `-c`. Full setup, including the security rules to publish, is in `docs/backend.md`. Supabase settings will be added to `.env.example` when that backend is built.
 
+### Web version on Render
+
+The same code builds as a website for demos: `npx expo export --platform web` creates `dist/`, and `render.yaml` deploys it to Render as a free static site, redeploying on every merge to `main`. Setup steps: `docs/deploy-render.md`.
+
 ### Useful scripts
 
 ```bash

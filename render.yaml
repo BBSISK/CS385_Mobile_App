@@ -1,0 +1,40 @@
+# Render Blueprint: deploys the web version of MintedMU as a free static site.
+# Render dashboard → New → Blueprint → pick this repo. It asks for the values marked
+# `sync: false` (copy them from your .env.local). See docs/deploy-render.md.
+services:
+  - type: web
+    name: mintedmu
+    runtime: static
+    # Builds the web app into dist/. EXPO_PUBLIC_* values are baked in at build time,
+    # so changing one in Render needs a new deploy.
+    buildCommand: npm ci && npx expo export --platform web
+    staticPublishPath: ./dist
+    # The app is a single page: every path (e.g. /item/abc) loads index.html and the
+    # app's router shows the right screen.
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: sameorigin
+    envVars:
+      - key: NODE_VERSION
+        value: '22'
+      - key: HUSKY
+        value: '0' # git hooks are for developers, not the build server
+      - key: EXPO_PUBLIC_BACKEND
+        value: firebase # interim backend; switch to supabase when it's built
+      - key: EXPO_PUBLIC_FIREBASE_API_KEY
+        sync: false
+      - key: EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN
+        sync: false
+      - key: EXPO_PUBLIC_FIREBASE_PROJECT_ID
+        sync: false
+      - key: EXPO_PUBLIC_FIREBASE_APP_ID
+        sync: false
+      - key: EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
+        sync: false
+      - key: EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET
+        sync: false
