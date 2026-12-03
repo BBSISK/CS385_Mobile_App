@@ -134,7 +134,7 @@ function createMockBackend(): Backend & { reset(): void } {
       },
     },
 
-    // No file storage: the photo stays on the phone.
+    // No file storage: the photo stays on the phone (fine, since demo data is never shared).
     photos: { upload: async (localUri) => localUri },
 
     exchanges: {

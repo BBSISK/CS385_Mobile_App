@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from '@jest/globals';
 import { act, renderHook } from '@testing-library/react-native';
-import { addItem, resetItems, useItems } from '../items';
+import { addItem, checkPhotosAreShared, resetItems, useItems } from '../items';
 import { items as mockItems } from '../../constants/mockData';
 import type { ListingDraft } from '../../lib/listing';
 import { DEMO_USER, mockBackend } from '../../backend/mock';
@@ -51,5 +51,30 @@ describe('items data layer', () => {
   it('refuses to list an item when signed out', async () => {
     await mockBackend.auth.signOut();
     await expect(addItem(draft)).rejects.toThrow('Sign in to list an item.');
+  });
+});
+
+describe('photo safeguard', () => {
+  const online = 'https://firebasestorage.googleapis.com/v0/b/mintedmu/o/items%2Fa.jpg';
+
+  it('accepts uploaded photos on a shared backend', () => {
+    expect(() => checkPhotosAreShared([online], 'firebase')).not.toThrow();
+    expect(() => checkPhotosAreShared([], 'firebase')).not.toThrow();
+  });
+
+  it('refuses photos that only exist on one device', () => {
+    for (const local of [
+      'file:///data/user/0/cache/a.jpg',
+      'blob:https://mintedmu.onrender.com/x',
+    ]) {
+      expect(() => checkPhotosAreShared([online, local], 'firebase')).toThrow(
+        'other students wouldn’t see it',
+      );
+      expect(() => checkPhotosAreShared([local], 'supabase')).toThrow();
+    }
+  });
+
+  it('lets the demo backend keep local photos', () => {
+    expect(() => checkPhotosAreShared(['file:///one.jpg'], 'mock')).not.toThrow();
   });
 });
