@@ -6,7 +6,10 @@ import { Button, Chip, Divider, IconButton, Snackbar, Text, useTheme } from 'rea
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import CarbonImpact from '../../components/CarbonImpact';
 import ItemImage from '../../components/ItemImage';
+import { useAuth } from '../../api/auth';
 import { useIsMine, useItem } from '../../api/items';
+import { requestSwap, useMyRequestFor, useMySwaps } from '../../api/swaps';
+import SwapCard from '../../components/SwapCard';
 
 export default function ItemDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -14,10 +17,14 @@ export default function ItemDetail() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const [liked, setLiked] = useState(false);
-  const [requested, setRequested] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [requesting, setRequesting] = useState(false);
+  const { user } = useAuth();
+  const mySwaps = useMySwaps();
 
   const item = useItem(id);
   const isMine = useIsMine(item); // hooks before the early return below
+  const myRequest = useMyRequestFor(id);
 
   if (!item) {
     return (
@@ -25,6 +32,19 @@ export default function ItemDetail() {
         <Text>Item not found</Text>
       </View>
     );
+  }
+
+  async function request() {
+    if (!item) return;
+    setRequesting(true);
+    try {
+      await requestSwap(item, mySwaps);
+      setMessage(`Request sent to @${item.ownerName ?? 'the owner'}`);
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : 'Couldn’t send the request. Try again.');
+    } finally {
+      setRequesting(false);
+    }
   }
 
   return (
@@ -55,6 +75,7 @@ export default function ItemDetail() {
           <Text variant="titleLarge">{item.title}</Text>
           <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant, marginTop: 4 }}>
             {item.condition} · {item.size} · Uploaded {item.uploaded}
+            {item.ownerName && !isMine ? ` · by @${item.ownerName}` : ''}
           </Text>
 
           <View style={{ marginTop: 16 }}>
@@ -95,10 +116,19 @@ export default function ItemDetail() {
             See your items
           </Button>
         </View>
+      ) : myRequest ? (
+        // Already asked: show where the swap is up to, with the next step.
+        <SwapCard swap={myRequest} userId={user?.id ?? ''} />
       ) : (
         <View style={{ flexDirection: 'row', gap: 12, padding: 16 }}>
-          <Button mode="contained" style={{ flex: 2 }} onPress={() => setRequested(true)}>
-            Request
+          <Button
+            mode="contained"
+            style={{ flex: 2 }}
+            onPress={request}
+            loading={requesting}
+            disabled={requesting || item.status === 'Completed'}
+          >
+            {item.status === 'Completed' ? 'Swapped' : 'Request'}
           </Button>
           <Button mode="contained-tonal" style={{ flex: 1 }} onPress={() => setLiked(!liked)}>
             {liked ? 'Liked' : 'Like'}
@@ -106,8 +136,8 @@ export default function ItemDetail() {
         </View>
       )}
 
-      <Snackbar visible={requested} onDismiss={() => setRequested(false)} duration={2500}>
-        Request sent
+      <Snackbar visible={message !== null} onDismiss={() => setMessage(null)} duration={3000}>
+        {message}
       </Snackbar>
     </View>
   );

@@ -5,16 +5,19 @@ import { FlatList, View } from 'react-native';
 import { Button, Text, useTheme } from 'react-native-paper';
 import ChipRow from '../components/ChipRow';
 import ItemCard from '../components/ItemCard';
-import ScheduledRow from '../components/ScheduledRow';
+import SwapCard from '../components/SwapCard';
 import TopBar from '../components/TopBar';
 import TopTabs from '../components/TopTabs';
 import TransactionRow from '../components/TransactionRow';
 import { useItems, useMyItems } from '../api/items';
-import { scheduled as scheduledData, transactions } from '../constants/mockData';
+import { useAuth } from '../api/auth';
+import { useMySwaps } from '../api/swaps';
+import { transactions } from '../constants/mockData';
+import { isOpen } from '../lib/swaps';
 
 const sections = ['My items', 'Messages', 'Scheduled'];
 const statuses = ['Active', 'Liked', 'Completed'];
-const scheduleViews = ['Scheduled', 'Requests'];
+const scheduleViews = ['Upcoming', 'Requests', 'History'];
 
 export default function Wardrobe() {
   const theme = useTheme();
@@ -24,10 +27,23 @@ export default function Wardrobe() {
   const section = params.section && sections.includes(params.section) ? params.section : 'My items';
   const setSection = (next: string) => router.setParams({ section: next });
   const [status, setStatus] = useState('Active');
-  const [scheduleView, setScheduleView] = useState('Scheduled');
-  const [scheduled, setScheduled] = useState(scheduledData);
+  const [scheduleView, setScheduleView] = useState('Upcoming');
   const items = useItems();
   const myItems = useMyItems();
+  const { user } = useAuth();
+  const swaps = useMySwaps();
+
+  // Upcoming = accepted, waiting to meet. Requests = not answered yet (incoming first).
+  // History = finished: completed, declined or cancelled.
+  const swapsShown = swaps
+    .filter((s) =>
+      scheduleView === 'Upcoming'
+        ? s.status === 'accepted'
+        : scheduleView === 'Requests'
+          ? s.status === 'requested'
+          : !isOpen(s),
+    )
+    .sort((a, b) => Number(b.giverId === user?.id) - Number(a.giverId === user?.id));
 
   // Active = your own listings. Liked still uses the demo status until likes are stored.
   const shown =
@@ -99,22 +115,27 @@ export default function Wardrobe() {
       {section === 'Scheduled' && (
         <>
           {chips(scheduleViews, scheduleView, setScheduleView)}
-          {scheduleView === 'Scheduled' ? (
-            <FlatList
-              key="scheduled"
-              data={scheduled}
-              keyExtractor={(s) => s.id}
-              renderItem={({ item }) => (
-                <ScheduledRow
-                  entry={item}
-                  onComplete={() => setScheduled((prev) => prev.filter((s) => s.id !== item.id))}
-                />
-              )}
-              ListEmptyComponent={empty('Nothing scheduled yet')}
-            />
-          ) : (
-            empty('Requests coming soon')
-          )}
+          <FlatList
+            key="swaps"
+            data={swapsShown}
+            keyExtractor={(s) => s.id}
+            renderItem={({ item }) => (
+              <SwapCard
+                swap={item}
+                userId={user?.id ?? ''}
+                onOpenItem={() =>
+                  router.push({ pathname: '/item/[id]', params: { id: item.itemId } })
+                }
+              />
+            )}
+            ListEmptyComponent={empty(
+              scheduleView === 'Upcoming'
+                ? 'Nothing coming up. Accepted swaps show up here.'
+                : scheduleView === 'Requests'
+                  ? 'No requests right now'
+                  : 'No finished swaps yet',
+            )}
+          />
         </>
       )}
 

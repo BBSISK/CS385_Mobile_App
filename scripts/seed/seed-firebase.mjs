@@ -77,7 +77,12 @@ async function includeMe(email) {
     process.exit(1);
   }
   const mine = ['seed-item-2', 'seed-item-6'];
-  for (const item of items) if (mine.includes(item.id)) item.ownerId = me.uid;
+  for (const item of items) {
+    if (mine.includes(item.id)) {
+      item.ownerId = me.uid;
+      item.ownerName = email.split('@')[0];
+    }
+  }
   for (const ex of exchanges) {
     if (mine.includes(ex.item)) ex.giver = me.uid;
   }

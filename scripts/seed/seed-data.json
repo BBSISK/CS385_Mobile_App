@@ -41,7 +41,8 @@
       "ownerId": "seed-aoife",
       "photos": [
         "https://images.unsplash.com/photo-1602515931029-16b4a8ff505a?w=600&q=70&fm=jpg&fit=crop"
-      ]
+      ],
+      "ownerName": "aoife.seed"
     },
     {
       "id": "seed-item-2",
@@ -62,7 +63,8 @@
       "ownerId": "seed-cian",
       "photos": [
         "https://images.unsplash.com/photo-1731341869734-f4cf8fe43a33?w=600&q=70&fm=jpg&fit=crop"
-      ]
+      ],
+      "ownerName": "cian.seed"
     },
     {
       "id": "seed-item-3",
@@ -83,7 +85,8 @@
       "ownerId": "seed-niamh",
       "photos": [
         "https://images.unsplash.com/photo-1565532070333-43edd7d75c90?w=600&q=70&fm=jpg&fit=crop"
-      ]
+      ],
+      "ownerName": "niamh.seed"
     },
     {
       "id": "seed-item-4",
@@ -104,7 +107,8 @@
       "ownerId": "seed-oisin",
       "photos": [
         "https://images.unsplash.com/photo-1777795530497-205664bbd965?w=600&q=70&fm=jpg&fit=crop"
-      ]
+      ],
+      "ownerName": "oisin.seed"
     },
     {
       "id": "seed-item-5",
@@ -125,7 +129,8 @@
       "ownerId": "seed-aoife",
       "photos": [
         "https://images.unsplash.com/photo-1612032882906-2fa6f7b5f30f?w=600&q=70&fm=jpg&fit=crop"
-      ]
+      ],
+      "ownerName": "aoife.seed"
     },
     {
       "id": "seed-item-6",
@@ -146,7 +151,8 @@
       "ownerId": "seed-cian",
       "photos": [
         "https://images.unsplash.com/photo-1740711152088-88a009e877bb?w=600&q=70&fm=jpg&fit=crop"
-      ]
+      ],
+      "ownerName": "cian.seed"
     },
     {
       "id": "seed-item-7",
@@ -167,7 +173,8 @@
         "photographer": "AZUKI .V",
         "source": "https://unsplash.com/photos/folded-t-shirts-in-color-gradient-ZVxatxTWrxw"
       },
-      "ownerId": "seed-niamh"
+      "ownerId": "seed-niamh",
+      "ownerName": "niamh.seed"
     },
     {
       "id": "seed-item-8",
@@ -188,7 +195,8 @@
         "photographer": "Jordyn Weber",
         "source": "https://unsplash.com/photos/blue-denim-jeans-rSlRMiQ4u14"
       },
-      "ownerId": "seed-oisin"
+      "ownerId": "seed-oisin",
+      "ownerName": "oisin.seed"
     },
     {
       "id": "seed-item-9",
@@ -209,7 +217,8 @@
         "photographer": "Kamilla Isalieva",
         "source": "https://unsplash.com/photos/various-coats-and-jackets-hanging-on-a-closet-rack-Byk1g2DPQcI"
       },
-      "ownerId": "seed-aoife"
+      "ownerId": "seed-aoife",
+      "ownerName": "aoife.seed"
     },
     {
       "id": "seed-item-10",
@@ -230,7 +239,8 @@
         "photographer": "Markus Winkler",
         "source": "https://unsplash.com/photos/womens-assorted-color-floral-dress-1lmPFQ7ZXeM"
       },
-      "ownerId": "seed-cian"
+      "ownerId": "seed-cian",
+      "ownerName": "cian.seed"
     },
     {
       "id": "seed-item-11",
@@ -251,7 +261,8 @@
         "photographer": "Derrick Payton",
         "source": "https://unsplash.com/photos/a-pair-of-sneakers-with-blue-and-white-accents-LVmR_Pusqtg"
       },
-      "ownerId": "seed-niamh"
+      "ownerId": "seed-niamh",
+      "ownerName": "niamh.seed"
     },
     {
       "id": "seed-item-12",
@@ -272,7 +283,8 @@
         "photographer": "reza abdollahi",
         "source": "https://unsplash.com/photos/a-textured-leather-tote-bag-with-tan-handles-A3CTF4T_erU"
       },
-      "ownerId": "seed-oisin"
+      "ownerId": "seed-oisin",
+      "ownerName": "oisin.seed"
     }
   ],
   "exchanges": [
