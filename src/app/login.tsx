@@ -21,10 +21,10 @@ export default function LoginScreen() {
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
-  const { signIn, signUp, resetPassword } = useAuth();
+  const { signIn, resetPassword } = useAuth();
 
-  /** Logs in (or creates the account), then opens Home. Errors show under the form. */
-  async function submit(action: typeof signIn) {
+  /** Logs in, then opens Home. Errors show under the form. */
+  async function logIn() {
     if (!email.trim() || !password) {
       setError('Please enter your email and password.');
       return;
@@ -33,7 +33,7 @@ export default function LoginScreen() {
     setError(null);
     setNotice(null);
     try {
-      await action(email, password);
+      await signIn(email, password);
       router.replace('/');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong. Please try again.');
@@ -136,7 +136,7 @@ export default function LoginScreen() {
           <Pressable
             style={({ pressed }) => [styles.loginButton, pressed && styles.pressed]}
             accessibilityRole="button"
-            onPress={() => submit(signIn)}
+            onPress={logIn}
             disabled={busy}
           >
             {busy ? (
@@ -146,17 +146,22 @@ export default function LoginScreen() {
             )}
           </Pressable>
 
-          <Text style={styles.signupText}>
-            New to MintedMU? Enter your email and a password above, then:
-          </Text>
+          <View style={styles.divider}>
+            <View style={styles.rule} />
+            <Text style={styles.signupText}>New to MintedMU?</Text>
+            <View style={styles.rule} />
+          </View>
 
           <Pressable
-            style={styles.signupButton}
+            style={({ pressed }) => [styles.signupButton, pressed && styles.pressed]}
             accessibilityRole="button"
-            onPress={() => submit(signUp)}
+            // Carry over any email already typed, so they don't have to type it twice.
+            onPress={() =>
+              router.push(email.trim() ? { pathname: '/signup', params: { email } } : '/signup')
+            }
             disabled={busy}
           >
-            <Text style={styles.link}>Create an account</Text>
+            <Text style={styles.signupButtonText}>Create an account</Text>
           </Pressable>
         </View>
 
@@ -270,20 +275,33 @@ const styles = StyleSheet.create({
     fontSize: 17,
     fontWeight: '700',
   },
-  signupText: {
-    textAlign: 'center',
-    color: '#596A60',
+  divider: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
     marginTop: 24,
+    marginBottom: 16,
+  },
+  rule: {
+    flex: 1,
+    height: 1,
+    backgroundColor: '#D5E0D8',
+  },
+  signupText: {
+    color: '#596A60',
+    fontSize: 14,
   },
   signupButton: {
-    minHeight: 44,
-    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: '#21613F',
+    borderRadius: 12,
+    padding: 14,
+    alignItems: 'center',
   },
-  link: {
+  signupButtonText: {
     color: '#21613F',
-    fontSize: 15,
-    fontWeight: '600',
-    textAlign: 'center',
+    fontSize: 17,
+    fontWeight: '700',
   },
   footer: {
     textAlign: 'center',
