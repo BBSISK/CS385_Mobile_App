@@ -3,15 +3,16 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, View } from 'react-native';
 import { Button, Text, useTheme } from 'react-native-paper';
+import { useAuth } from '../api/auth';
+import { useItems, useMyItems } from '../api/items';
+import { useMySwaps } from '../api/swaps';
 import ChipRow from '../components/ChipRow';
+import ConversationList from '../components/ConversationList';
 import ItemCard from '../components/ItemCard';
 import SwapCard from '../components/SwapCard';
 import TopBar from '../components/TopBar';
 import TopTabs from '../components/TopTabs';
 import TransactionRow from '../components/TransactionRow';
-import { useItems, useMyItems } from '../api/items';
-import { useAuth } from '../api/auth';
-import { useMySwaps } from '../api/swaps';
 import { transactions } from '../constants/mockData';
 import { isOpen } from '../lib/swaps';
 
@@ -150,11 +151,7 @@ export default function Wardrobe() {
         </>
       )}
 
-      {section === 'Messages' && (
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <Text variant="titleMedium">Messages coming soon</Text>
-        </View>
-      )}
+      {section === 'Messages' && <ConversationList />}
     </View>
   );
 }

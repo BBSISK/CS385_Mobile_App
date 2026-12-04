@@ -78,6 +78,15 @@ function TabsLayout() {
           tabBarStyle: { display: 'none' },
         }}
       />
+      {/* Chat screen: reached from the Messages tab, no tab bar (matches the Figma chat design) */}
+      <Tabs.Screen
+        name="chat/[id]"
+        options={{
+          tabBarButton: () => null,
+          tabBarItemStyle: { display: 'none' },
+          tabBarStyle: { display: 'none' },
+        }}
+      />
       {hiddenScreens.map((name) => (
         <Tabs.Screen
           key={name}
