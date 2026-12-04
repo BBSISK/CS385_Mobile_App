@@ -3,11 +3,17 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { IconButton, Text, useTheme } from 'react-native-paper';
+import { iconForType } from '../constants/itemTypes';
 import ItemImage from './ItemImage';
 
-type Props = { item: any; showLike?: boolean };
+type Props = {
+  item: any;
+  showLike?: boolean;
+  /** Shows a pencil button on the photo, e.g. on your own listings in Wardrobe. */
+  onEdit?: () => void;
+};
 
-export default function ItemCard({ item, showLike = true }: Props) {
+export default function ItemCard({ item, showLike = true, onEdit }: Props) {
   const theme = useTheme();
   const router = useRouter();
   const [liked, setLiked] = useState(false);
@@ -25,8 +31,23 @@ export default function ItemCard({ item, showLike = true }: Props) {
           overflow: 'hidden', // clip the photo to the rounded corners
         }}
       >
-        <ItemImage uri={item.image} label={item.title} />
-        {showLike && (
+        <ItemImage
+          uri={item.image}
+          label={item.title}
+          placeholderIcon={iconForType(item.subcategory)}
+        />
+        {onEdit && (
+          <IconButton
+            icon="pencil-outline"
+            mode="contained"
+            containerColor="#fff"
+            size={18}
+            onPress={onEdit}
+            accessibilityLabel={`Edit ${item.title}`}
+            style={{ position: 'absolute', right: 6, bottom: 6 }}
+          />
+        )}
+        {showLike && !onEdit && (
           <IconButton
             icon={liked ? 'heart' : 'heart-outline'}
             mode="contained"
@@ -41,7 +62,7 @@ export default function ItemCard({ item, showLike = true }: Props) {
         {item.title}
       </Text>
       <Text variant="labelLarge" style={{ marginLeft: 12 }}>
-        {item.condition} · {item.size}
+        {[item.condition, item.size].filter(Boolean).join(' · ')}
       </Text>
     </Pressable>
   );

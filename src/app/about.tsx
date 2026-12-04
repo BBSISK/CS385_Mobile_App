@@ -25,8 +25,8 @@ export default function About() {
         </View>
 
         <Text variant="bodyLarge">
-          A clothing-swap marketplace for Maynooth University students. Give away clothes you don’t
-          wear, pick up ones you will, and earn carbon points for every swap.
+          A swap marketplace for Maynooth University students. Give away clothes, books and
+          electricals you don’t need, pick up ones you will, and earn carbon points for every swap.
         </Text>
 
         <List.Section title="Campus impact so far">

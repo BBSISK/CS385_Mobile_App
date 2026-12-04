@@ -1,7 +1,9 @@
 // src/app/_layout.tsx
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
+import { Tabs, usePathname, useRootNavigationState, useRouter } from 'expo-router';
+import { useEffect } from 'react';
 import { PaperProvider, useTheme } from 'react-native-paper';
+import { useAuth } from '../api/auth';
 import { MenuProvider } from '../components/MenuContext';
 import NavDrawer from '../components/NavDrawer';
 import { paperTheme } from '../constants/paperTheme';
@@ -22,10 +24,21 @@ const hiddenScreens = [
   'help',
   'about',
   'login',
+  'edit/[id]',
 ] as const;
 
 function TabsLayout() {
   const t = useTheme();
+  const router = useRouter();
+  const pathname = usePathname();
+  const { user, ready } = useAuth();
+  const navigationReady = Boolean(useRootNavigationState()?.key);
+
+  // Signed out (or never signed in): send them to the login screen. Wait until navigation is
+  // mounted, because navigating any earlier is an error on phones.
+  useEffect(() => {
+    if (navigationReady && ready && !user && pathname !== '/login') router.replace('/login');
+  }, [navigationReady, ready, user, pathname, router]);
 
   return (
     <Tabs

@@ -1,0 +1,138 @@
+rules_version = '2';
+
+// Who can read and write what in Firestore. Paste into Firebase console → Firestore → Rules
+// (or deploy with: npx firebase-tools deploy --only firestore:rules).
+// The app's config keys are public, so these rules are what actually protects the data.
+// The swap steps mirror src/lib/swaps.ts.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function uid() {
+      return request.auth.uid;
+    }
+
+    // Only these fields change in this write.
+    function changesOnly(fields) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields);
+    }
+
+    function itemDoc(itemId) {
+      return /databases/$(database)/documents/items/$(itemId);
+    }
+
+    function swapDoc(swapId) {
+      return /databases/$(database)/documents/swaps/$(swapId);
+    }
+
+    function inSwap(swap) {
+      return uid() == swap.giverId || uid() == swap.receiverId;
+    }
+
+    function validItem(data) {
+      return data.title is string && data.title.size() >= 3 && data.title.size() <= 80
+        && data.subcategory is string
+        && data.pickup is string && data.pickup.size() > 0
+        && data.status == 'Active';
+    }
+
+    // ---------- Listings ----------
+    // Any signed-in student can browse; you can only create, edit or delete your own, and only
+    // edit it while it's still available (status stays "Active").
+    // One exception: either person in a swap can mark the item "Completed" in the same step
+    // that completes the swap (the getAfter check sees the swap as it will be after this write).
+    match /items/{itemId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.ownerId == uid()
+        && validItem(request.resource.data);
+      allow update: if signedIn() && (
+        // the owner edits an available listing: only these fields, and it must still be valid
+        (resource.data.ownerId == uid()
+          && resource.data.status == 'Active'
+          && changesOnly(['title', 'description', 'category', 'subcategory', 'condition',
+                          'size', 'pickup', 'photos', 'image'])
+          && validItem(request.resource.data))
+        || (
+          changesOnly(['status', 'swapId'])
+          && request.resource.data.status == 'Completed'
+          && getAfter(swapDoc(request.resource.data.swapId)).data.status == 'completed'
+          && getAfter(swapDoc(request.resource.data.swapId)).data.itemId == itemId
+          && inSwap(getAfter(swapDoc(request.resource.data.swapId)).data)
+        )
+      );
+      allow delete: if signedIn() && resource.data.ownerId == uid();
+    }
+
+    // ---------- Swaps ----------
+    // requested → accepted (owner) → completed (both confirm); or declined / cancelled.
+    function validNewSwap(s) {
+      let item = get(itemDoc(s.itemId)).data;
+      return s.receiverId == uid()
+        && s.giverId == item.ownerId
+        && s.giverId != uid()
+        && item.status == 'Active'
+        && s.subcategory == item.subcategory
+        && s.status == 'requested'
+        && s.giverConfirmed == false
+        && s.receiverConfirmed == false;
+    }
+
+    // You can only tick your own "confirmed" box. When both are ticked, the swap must
+    // become "completed" with a completion time; otherwise it stays "accepted".
+    function validConfirm(before, after) {
+      let isGiver = uid() == before.giverId;
+      let ownBoxOnly = isGiver
+        ? after.giverConfirmed == true && after.receiverConfirmed == before.receiverConfirmed
+        : after.receiverConfirmed == true && after.giverConfirmed == before.giverConfirmed;
+      let bothDone = after.giverConfirmed == true && after.receiverConfirmed == true;
+      return changesOnly(['giverConfirmed', 'receiverConfirmed', 'status', 'completedAt'])
+        && ownBoxOnly
+        && (bothDone
+          ? after.status == 'completed' && after.completedAt is string
+          : after.status == 'accepted');
+    }
+
+    match /swaps/{swapId} {
+      allow read: if signedIn() && inSwap(resource.data);
+      allow create: if signedIn() && validNewSwap(request.resource.data);
+      allow update: if signedIn() && inSwap(resource.data) && (
+        // the owner answers a request
+        (uid() == resource.data.giverId
+          && resource.data.status == 'requested'
+          && request.resource.data.status in ['accepted', 'declined']
+          && changesOnly(['status']))
+        // either person cancels before it's finished
+        || (resource.data.status in ['requested', 'accepted']
+          && request.resource.data.status == 'cancelled'
+          && changesOnly(['status']))
+        // either person confirms the hand-over
+        || (resource.data.status == 'accepted' && validConfirm(resource.data, request.resource.data))
+      );
+      allow delete: if false;
+    }
+
+    // ---------- Completed swaps (points) ----------
+    // Only written in the same step that completes the matching swap, with the swap's id, so
+    // nobody can award themselves points and each swap counts once. The seed script writes
+    // demo ones with admin rights.
+    function validExchange(exchangeId, ex) {
+      let swap = getAfter(swapDoc(exchangeId)).data;
+      return swap.status == 'completed'
+        && inSwap(swap)
+        && ex.itemId == swap.itemId
+        && ex.giverId == swap.giverId
+        && ex.receiverId == swap.receiverId
+        && ex.subcategory == swap.subcategory
+        && ex.completedAt == swap.completedAt;
+    }
+
+    match /exchanges/{exchangeId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && validExchange(exchangeId, request.resource.data);
+      allow update, delete: if false;
+    }
+  }
+}

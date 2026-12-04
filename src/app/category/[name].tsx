@@ -15,7 +15,10 @@ export default function CategoryItems() {
   const items = useItems();
 
   const shown = items.filter(
-    (i) => i.subcategory === name && i.title.toLowerCase().includes(query.toLowerCase()),
+    (i) =>
+      i.status !== 'Completed' && // already swapped
+      i.subcategory === name &&
+      i.title.toLowerCase().includes(query.toLowerCase()),
   );
 
   return (

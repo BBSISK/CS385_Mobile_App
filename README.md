@@ -2,82 +2,115 @@
 
 A free swap marketplace for Maynooth University students. Students give away things they no longer need to other students, and **earn carbon credits for every completed exchange**.
 
-The **MVP covers clothing**. Books, electrical goods, furniture and kitchenware will follow once the clothing loop works end to end.
+Items are listed under **four headings: Clothes, Accessories, Electrical and Books**. Furniture and kitchenware may follow.
 
 Built for **CS385 Mobile Apps Development** (Maynooth University, 2026–27) under the module theme **"A sustainable environment"**.
+
+**Live demo:** https://mintedmu.onrender.com (web build, redeployed on every merge to `main`).
 
 ![CI](https://github.com/BBSISK/CS385_Mobile_App/actions/workflows/ci.yml/badge.svg)
 
 ---
 
-## Current status (20 November 2026, Sprint 5)
+## Backend: Supabase is the target, Firebase is interim
 
-| Area                                                                        | Status                                                                 |
-| --------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| App shell, navigation and UI (Home, Browse, Item detail, Wardrobe, Profile) | ✅ Built with mock data                                                |
-| Carbon calculator (kg CO₂e and points per clothing item)                    | ✅ Done, using a Climatiq / UK government factor                       |
-| Carbon estimate on Item detail                                              | ✅ Done                                                                |
-| Credit ledger rules (awarded once, both users, campus totals)               | ✅ Done as tested pure functions                                       |
-| Profile carbon totals                                                       | ✅ Calculated from a mock ledger through `src/api`                     |
-| Climatiq client (request, error handling, fallback)                         | ✅ Done and tested (`supabase/functions/_shared/climatiq.ts`)          |
-| Supabase backend (auth, tables, security rules)                             | 🔄 In progress. Spec for the carbon tables: `docs/carbon-data-spec.md` |
-| Profile and admin totals read from Supabase instead of mock data            | ⏳ Waiting on the Supabase project (only `src/api/carbon.ts` changes)  |
-| `refresh-carbon-factors` Edge Function                                      | ⏳ Waiting on the Supabase project                                     |
-| Upload ("List") screen                                                      | ⏳ Placeholder                                                         |
-| Messages                                                                    | ⏳ Placeholder                                                         |
-| Admin dashboard                                                             | ⏳ Not started                                                         |
-| Tooling: ESLint, Prettier, Husky, Jest, CI                                  | ✅ Done                                                                |
+**Supabase is the intended backend for MintedMU** (auth, Postgres, Row Level Security, Edge Functions); see `docs/carbon-data-spec.md`. While the Supabase project is being set up, the app runs on **Firebase as an interim backend** so the team can build and demo real features (accounts, listings, swaps, points) now.
+
+The switch is designed in. Screens never talk to a backend directly: they use hooks in `src/api`, which talk to one `Backend` interface (`src/backend/types.ts`). Each backend is one folder that implements it:
+
+| `EXPO_PUBLIC_BACKEND` | Backend                                                     | Status                                            |
+| --------------------- | ----------------------------------------------------------- | ------------------------------------------------- |
+| `supabase`            | `src/backend/supabase/`: **the intended solution**          | ⏳ Slot in place, to be built (Jira **CS385-66**) |
+| `firebase`            | `src/backend/firebase/`: interim (Auth, Firestore, Storage) | ✅ Working                                        |
+| _(not set)_           | `src/backend/mock.ts`: in-memory demo data                  | ✅ Used by the tests and for offline demos        |
+
+Moving to Supabase means writing `src/backend/supabase/index.ts` and setting `EXPO_PUBLIC_BACKEND=supabase`. No screens or hooks change, the carbon and swap rules stay in shared tested code (`src/lib`), and `src/backend/__tests__/contract.test.ts` checks a backend follows the contract. The method-by-method mapping from Firebase to Supabase is in `docs/backend.md`.
+
+---
+
+## Current status (4 December 2026, Sprint 7)
+
+| Area                                                             | Status                                                           |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------- |
+| App shell and navigation (Home, Browse, List, Wardrobe, Profile) | ✅ Done                                                          |
+| Side menu: Settings, Help & FAQ, About, How carbon credits work  | ✅ Done (Settings not saved yet)                                 |
+| Sign up, log in, sign out                                        | ✅ Done (Firebase interim; Supabase to follow)                   |
+| Forgot password (emailed reset link)                             | ✅ Done (CS385-73)                                               |
+| List an item with photos and a live carbon estimate              | ✅ Done; photos upload to cloud storage                          |
+| Live listings on Home and Browse; Wardrobe → My items            | ✅ Done                                                          |
+| Edit your own listing (until it's swapped)                       | ✅ Done (CS385-70)                                               |
+| Four headings: Clothes, Accessories, Electrical, Books           | ✅ Done (CS385-71), with official carbon factors for each        |
+| Stock photo for every item type on Browse                        | ✅ Done (CS385-72), credits in `docs/image-credits.md`           |
+| Web version on Render                                            | ✅ Live (CS385-69): https://mintedmu.onrender.com                |
+| **Swap flow**: request → accept → both confirm → points          | ✅ Done (CS385-68), enforced by server-side security rules       |
+| Carbon calculator and credit ledger rules                        | ✅ Done as tested pure functions (`src/lib`)                     |
+| Profile carbon totals from completed swaps                       | ✅ Done                                                          |
+| Climatiq client (request, error handling, fallback)              | ✅ Done and tested (`supabase/functions/_shared/climatiq.ts`)    |
+| Demo data seed script                                            | ✅ Done (`npm run seed`)                                         |
+| **Supabase backend**                                             | ⏳ Planned: the intended backend; app-side slot ready (CS385-66) |
+| `refresh-carbon-factors` Edge Function                           | ⏳ Waiting on the Supabase project                               |
+| Notifications, Likes, Reviews                                    | ⏳ Still demo data                                               |
+| Messages                                                         | ⏳ Placeholder                                                   |
+| Maynooth-only sign-up (email domain check and verification)      | ⏳ Planned                                                       |
+| Admin dashboard                                                  | ⏳ Not started                                                   |
+| Tooling: ESLint, Prettier, Husky, Jest (167 tests), CI           | ✅ Done                                                          |
 
 ---
 
 ## Why it fits "A sustainable environment"
 
 - **Reuse over buying new.** Every swap keeps an item in use and out of landfill.
-- **Visible impact.** Each completed exchange awards carbon credits and an estimated kg CO2e saved, shown to the user on their Account screen.
-- **Campus-wide picture.** The admin dashboard shows total exchanges, credits awarded and CO2e saved across the university.
+- **Visible impact.** Each completed swap awards carbon points and an estimated kg CO₂e saved, shown to both students on their Profile.
+- **Campus-wide picture.** Total swaps and CO₂e saved across the university are shown in the app (About), and will feature on the admin dashboard.
 
 ---
 
 ## Features
 
-| Screen            | File                                        | What it does                                                                                            | Status                |
-| ----------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------- |
-| **Home**          | `src/app/index.tsx`                         | Search and filter chips (All, Women, Men, Sportswear, Designer) over the latest items                   | Built (mock data)     |
-| **Browse**        | `src/app/browse.tsx`, `category/[name].tsx` | Category tiles (Tops, Bottoms, Outerwear, Dresses, Footwear, Accessories, Bags), then a searchable list | Built (mock data)     |
-| **Item detail**   | `src/app/item/[id].tsx`                     | Photos, condition, size, pickup, **carbon saving and points**, Request and Like                         | Built (mock data)     |
-| **List (Upload)** | `src/app/list.tsx`                          | List an item with up to 3 photos, title, description, sub-category, condition and pickup location       | Placeholder           |
-| **Wardrobe**      | `src/app/wardrobe.tsx`                      | My items (Active / Liked / Completed), Messages, Scheduled hand-overs and Requests                      | Built except Messages |
-| **Profile**       | `src/app/profile.tsx`                       | Dashboard (**carbon points**, items donated, review average, **kg CO₂e saved**), Reviews, Notifications | Built (mock data)     |
-| **Admin**         | —                                           | All transactions with filters, analytics (KPI tiles and charts), and moderation of reported listings    | Not started           |
+| Screen            | File                                        | What it does                                                                                                                  | Status                                      |
+| ----------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| **Log in**        | `src/app/login.tsx`                         | Log in, create an account, or get a password reset email; signed-out students are sent here                                   | Built                                       |
+| **Home**          | `src/app/index.tsx`                         | Search and filter chips (All, Clothes, Accessories, Electrical, Books) over live listings; swapped items are hidden           | Built                                       |
+| **Browse**        | `src/app/browse.tsx`, `category/[name].tsx` | A section per heading with a photo tile for each type (e.g. Laptops, Textbooks), then a searchable list                       | Built                                       |
+| **Item detail**   | `src/app/item/[id].tsx`                     | Photos, condition, size, owner, pickup, **carbon saving and points**; Request, then the swap's live status                    | Built                                       |
+| **List (Upload)** | `src/app/list.tsx`                          | Up to 3 photos, title, description, heading then type, condition, size (clothes only) and pickup, with a live carbon estimate | Built                                       |
+| **Edit listing**  | `src/app/edit/[id].tsx`                     | The owner changes any detail or photo of their listing while it's still available                                             | Built                                       |
+| **Wardrobe**      | `src/app/wardrobe.tsx`                      | My items (your own listings, tap to edit), Scheduled swaps (Upcoming, Requests, History), Messages                            | Built except Messages and Liked             |
+| **Profile**       | `src/app/profile.tsx`                       | Dashboard (**carbon points**, items donated, **kg CO₂e saved**), Reviews, Notifications                                       | Points real; Reviews and Notifications demo |
+| **Side menu**     | `src/components/NavDrawer.tsx`              | Shortcuts, How carbon credits work, Settings, Help & FAQ, About, Sign out                                                     | Built                                       |
+| **Admin**         | —                                           | All transactions with filters, analytics (KPI tiles and charts), and moderation of reported listings                          | Not started                                 |
 
-Ideas still to decide: an analytics deep-dive on carbon credits, and messaging between students.
-
-### The exchange loop
+### The swap loop
 
 ```
-Upload item → Another student requests it → Owner accepts
-   → Both confirm hand-over → Exchange completed → Carbon credits awarded to both
+List item → Another student requests it → Owner accepts (or declines)
+   → They meet at the pickup point → Both confirm the hand-over
+   → Swap completed → Carbon points awarded to both, item leaves the marketplace
 ```
 
-- Credits are awarded **once only** per completed exchange, written to an append-only ledger.
-- Sign-up is restricted to **Maynooth University email addresses**.
+- Each step's rules are pure, tested functions in `src/lib/swaps.ts`, used by every backend.
+- The server enforces the same steps (`firestore.rules` now; Row Level Security on Supabase): only the owner can reply, each person can only confirm for themselves, and points are recorded **once only**, in the same step that completes the swap.
+- Either person can cancel before the swap is completed.
 
 ---
 
 ## Tech stack
 
-| Area               | Choice                                                                            |
-| ------------------ | --------------------------------------------------------------------------------- |
-| App                | React Native 0.88 with **Expo SDK 58** (React 19.3)                               |
-| Language           | **TypeScript** (strict mode)                                                      |
-| UI                 | **React Native Paper** (Material 3), designed from the Figma Material 3 kit       |
-| Navigation         | Expo Router, routes in `src/app` (tabs: Home, Browse, List, Wardrobe, Profile)    |
-| Backend            | **Supabase** (in progress): auth, Postgres, Row Level Security, Edge Functions    |
-| Carbon data        | **Climatiq** API (UK government clothing factor), with an offline fallback table  |
-| Data fetching      | Typed data layer in `src/api` with hooks; screens never call the backend directly |
-| Testing            | Jest, React Native Testing Library; end-to-end flow test planned                  |
-| Quality            | ESLint, Prettier, Husky pre-commit hooks, GitHub Actions CI                       |
-| Project management | Jira (Scrum, 1-week sprints): space **CS385**                                     |
+| Area               | Choice                                                                             |
+| ------------------ | ---------------------------------------------------------------------------------- |
+| App                | React Native 0.88 with **Expo SDK 58** (React 19.3)                                |
+| Language           | **TypeScript** (strict mode)                                                       |
+| UI                 | **React Native Paper** (Material 3), designed from the Figma Material 3 kit        |
+| Navigation         | Expo Router, routes in `src/app` (tabs: Home, Browse, List, Wardrobe, Profile)     |
+| Backend (target)   | **Supabase**: auth, Postgres, Row Level Security, Edge Functions                   |
+| Backend (interim)  | **Firebase**: Auth, Cloud Firestore, Cloud Storage, security rules                 |
+| Carbon data        | UK government (DESNZ) material factors, clothing via the **Climatiq** API; WRAP    |
+| Images             | Free Unsplash stock photos for Browse tiles (`docs/image-credits.md`)              |
+| Hosting (web demo) | **Render** static site (`render.yaml`)                                             |
+| Data layer         | Hooks in `src/api` over one `Backend` interface (`src/backend`); live updates      |
+| Testing            | Jest, React Native Testing Library, Expo Router testing; full two-person swap test |
+| Quality            | ESLint, Prettier, Husky pre-commit hooks, GitHub Actions CI                        |
+| Project management | Jira (Scrum, 1-week sprints): space **CS385**                                      |
 
 ---
 
@@ -106,7 +139,19 @@ Scan the QR code from inside the Expo Go app (Android) or with the Camera app (i
 npx expo start -c --tunnel ngrok
 ```
 
-Once Supabase is connected, the backend keys will go in a `.env` file (ask the team; never commit it).
+### Choose a backend
+
+With no settings the app runs on **demo data** (a yellow notice on the login screen says so; any email and password signs in as `@username123`). To use the interim Firebase backend:
+
+```bash
+cp .env.example .env.local
+```
+
+Fill in the values (ask the team; `.env.local` is never committed) and restart Expo with `-c`. Full setup, including the security rules to publish, is in `docs/backend.md`. Supabase settings will be added to `.env.example` when that backend is built.
+
+### Web version on Render
+
+The same code builds as a website for demos: `npx expo export --platform web` creates `dist/`, and `render.yaml` deploys it to Render as a free static site, redeploying on every merge to `main`. Setup steps: `docs/deploy-render.md`.
 
 ### Useful scripts
 
@@ -117,7 +162,15 @@ npm run format:check  # Prettier
 npm test              # Jest unit and component tests
 ```
 
-CI runs all four on every pull request, and the `check` job must pass before merging. A `seed` script for demo data is planned once Supabase is ready.
+CI runs all four on every pull request, and the `check` job must pass before merging.
+
+```bash
+npm run seed                       # fill Firebase with demo students, listings and swaps
+npm run seed -- --me you@mumail.ie # also give your own account listings and points
+npm run seed -- --reset            # remove the demo data
+```
+
+The seed needs a Firebase service-account key saved as `firebase-admin-key.json` (never committed); see `docs/backend.md`. Demo students: `aoife.seed@mintedmu.test`, `cian.seed@…`, `niamh.seed@…`, `oisin.seed@…`, all with password `MintedMU-demo1`.
 
 ```bash
 npx expo install --check   # are our packages the versions SDK 58 expects?
@@ -129,64 +182,86 @@ npx expo install --check   # are our packages the versions SDK 58 expects?
 
 ```
 src/
-  app/               Screens and routes (Expo Router): index, browse, list, wardrobe, profile,
-                     item/[id], category/[name], _layout (tab bar)
-  api/               Data layer and hooks, e.g. useCarbonSummary(); mock data now, Supabase later
-  components/        Shared UI (TopBar, ItemCard, ChipRow, StatCard, CarbonImpact…)
-  constants/         Theme (paperTheme.ts) and mock data (mockData.ts, mockExchanges.ts)
-  lib/               Pure, unit-tested logic: carbon.ts (estimates), ledger.ts (credit rules)
-  hooks/             Colour-scheme helpers
+  app/               Screens and routes (Expo Router): index, browse, list, wardrobe, profile, login,
+                     item/[id], edit/[id], category/[name], settings, help, about, carbon-info, _layout
+  api/               Hooks the screens use: useItems, addItem, updateItem, useAuth, useMySwaps, useCarbonSummary…
+  backend/           One Backend interface (types.ts) and its implementations:
+    supabase/          the intended backend (slot to be built)
+    firebase/          interim backend: the only code that imports the Firebase SDK
+    mock.ts            in-memory demo data for tests and offline demos
+  components/        Shared UI (TopBar, NavDrawer, ItemCard, ListingForm, SwapCard, CarbonImpact…)
+  constants/         Theme, icons per heading and type, Browse tile photos and mock data
+  lib/               Pure, unit-tested rules: carbon.ts (headings, types, estimates), listing.ts (form checks),
+                     ledger.ts (credits), swaps.ts (swap steps)
 supabase/functions/  Server-side code for Supabase Edge Functions (holds secret keys; the app must never import it)
   _shared/climatiq.ts  Climatiq client: fetches the clothing factor, handles errors, falls back
-docs/                Carbon method and sources, Supabase data spec
+scripts/seed/        Demo data and the seed script (Firebase Admin SDK)
+firestore.rules      Interim Firebase security rules (storage.rules for photos)
+docs/                Backend setup and Supabase mapping, Render deploy, carbon method and sources,
+                     image credits, Supabase data spec
+render.yaml          Render static-site blueprint for the web demo
 .github/             PR template and CI workflow
 ```
 
-Tests sit next to the code they test, in `__tests__` folders.
-
-A lint rule stops any file in `src/` importing from `supabase/functions`, so API keys can't end up in the app bundle.
+Tests sit next to the code they test, in `__tests__` folders. A lint rule stops any file in `src/` importing from `supabase/functions`, so API keys can't end up in the app bundle.
 
 ---
 
-## Data model (draft)
+## Data model
 
-| Entity           | Key fields                                                                                                                  |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| **User**         | id, email (Maynooth), displayName, course, role (`student` / `admin`)                                                       |
-| **Item**         | id, ownerId, title, description, category, condition, pickupLocation, photos[], status (`available` → `reserved` → `given`) |
-| **Request**      | id, itemId, requesterId, message, status (`pending` / `accepted` / `declined`)                                              |
-| **Exchange**     | id, itemId, giverId, receiverId, status (`accepted` → `completed` / `cancelled`), giverConfirmed, receiverConfirmed         |
-| **CreditLedger** | id, exchangeId, userId, role (`giver` / `receiver`), points, kgCO2e, createdAt (append-only; unique per exchange and user)  |
-| **CarbonFactor** | subcategory, weightKg, kgCO2ePerKg, source, climatiqActivityId, updatedAt                                                   |
+The same shapes are used on every backend (`src/backend/types.ts`, `src/lib/swaps.ts`, `src/lib/ledger.ts`). Supabase will store them as Postgres tables; the interim Firebase backend stores them as Firestore collections.
 
-The Supabase tables, security rules and `complete_exchange()` function for the carbon data are specified in `docs/carbon-data-spec.md`.
+| Entity           | Key fields                                                                                                                                               | Supabase (target)                     | Firebase (interim)                           |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | -------------------------------------------- |
+| **User**         | id, email, username                                                                                                                                      | `auth.users` + `profiles`             | Firebase Auth                                |
+| **Item**         | id, ownerId, ownerName, title, description, category, subcategory, condition, size, pickup, photos[], status (`Active` → `Completed`)                    | `items`                               | `items/{id}`                                 |
+| **Swap**         | id, itemId, giverId, receiverId, pickup, status (`requested` → `accepted` → `completed`, or `declined` / `cancelled`), giverConfirmed, receiverConfirmed | `swaps`                               | `swaps/{id}`                                 |
+| **Exchange**     | id (= swap id), itemId, giverId, receiverId, subcategory, completedAt                                                                                    | `exchanges` via `complete_exchange()` | `exchanges/{swapId}`                         |
+| **CreditLedger** | exchangeId, userId, role (`giver` / `receiver`), points, kgCO2e (append-only; unique per exchange and user)                                              | `credit_ledger` table                 | worked out in the app by `src/lib/ledger.ts` |
+| **CarbonFactor** | subcategory, weightKg, kgCO2ePerKg, source, climatiqActivityId, updatedAt                                                                                | `carbon_factors`                      | constants in `src/lib/carbon.ts`             |
+
+The Supabase tables, Row Level Security and `complete_exchange()` function for the carbon data are specified in `docs/carbon-data-spec.md`.
 
 ### Carbon credits
 
-Each clothing sub-category has a typical weight. The saving from a swap is:
+Each type of item has a typical weight and is matched to the UK government factor for what it's mostly made of. The saving from a swap is:
 
 ```
-kg CO₂e saved = typical weight (kg) × 22.31 kg CO₂e per kg × 0.646
+kg CO₂e saved = typical weight (kg) × material factor (kg CO₂e per kg) × 0.646
 points        = round(kg CO₂e saved × 10)
 ```
 
-- **22.31 kg CO₂e per kg** is the UK government (BEIS/DESNZ) clothing factor, via Climatiq.
-- **0.646** is WRAP's displacement rate: about 65% of second-hand purchases replace buying new.
-- The estimate is deliberately conservative: it covers material production only, not transport, retail or washing.
+- **Material factors** are UK government (DESNZ 2026, "Material use", primary material production) figures: clothing 22.31 (via Climatiq), IT equipment 24.87, small electricals 5.65, fridges and freezers 4.36, and paper 1.34 for books (DESNZ's own "Books" row is blank).
+- **0.646** is WRAP's displacement rate for second-hand clothing: about 65% of second-hand purchases replace buying new. No figure is published for books or electricals, so the same rate is assumed.
+- The estimate is deliberately conservative: it covers material production only, not transport, retail, washing or (for books) printing.
 
-| Sub-category | kg CO₂e | Points |
-| ------------ | ------- | ------ |
-| Accessories  | 1.4     | 14     |
-| Tops         | 3.6     | 36     |
-| Dresses      | 4.3     | 43     |
-| Bottoms      | 7.2     | 72     |
-| Bags         | 8.6     | 86     |
-| Footwear     | 13.0    | 130    |
-| Outerwear    | 17.3    | 173    |
+| Heading     | Type                      | Weight  | Material factor      | kg CO₂e | Points |
+| ----------- | ------------------------- | ------- | -------------------- | ------- | ------ |
+| Clothes     | Tops                      | 0.25 kg | Clothing             | 3.6     | 36     |
+| Clothes     | Bottoms                   | 0.5 kg  | Clothing             | 7.2     | 72     |
+| Clothes     | Outerwear                 | 1.2 kg  | Clothing             | 17.3    | 173    |
+| Clothes     | Dresses                   | 0.3 kg  | Clothing             | 4.3     | 43     |
+| Clothes     | Footwear                  | 0.9 kg  | Clothing             | 13      | 130    |
+| Accessories | Bags                      | 0.6 kg  | Clothing             | 8.6     | 86     |
+| Accessories | Scarves & hats            | 0.15 kg | Clothing             | 2.2     | 22     |
+| Accessories | Belts & other             | 0.15 kg | Clothing             | 2.2     | 22     |
+| Electrical  | Laptops                   | 1.8 kg  | IT equipment         | 28.9    | 289    |
+| Electrical  | Tablets & e-readers       | 0.45 kg | IT equipment         | 7.2     | 72     |
+| Electrical  | Phones                    | 0.2 kg  | IT equipment         | 3.2     | 32     |
+| Electrical  | Monitors & IT accessories | 2.5 kg  | IT equipment         | 40.2    | 402    |
+| Electrical  | Headphones & speakers     | 0.4 kg  | Small electricals    | 1.5     | 15     |
+| Electrical  | Kitchen appliances        | 1.5 kg  | Small electricals    | 5.5     | 55     |
+| Electrical  | Lamps & fans              | 1.2 kg  | Small electricals    | 4.4     | 44     |
+| Electrical  | Mini fridges              | 15 kg   | Fridges and freezers | 42.3    | 423    |
+| Books       | Textbooks                 | 1.2 kg  | Paper                | 1       | 10     |
+| Books       | Hardbacks                 | 0.7 kg  | Paper                | 0.6     | 6      |
+| Books       | Paperbacks                | 0.3 kg  | Paper                | 0.3     | 3      |
+
+The older single type "Accessories" still works for existing listings (1.4 kg, 14 points) but is no longer offered.
 
 **Rules:** both the giver and the receiver earn the full points; campus totals count each exchange's CO₂e once; credits are awarded once only per exchange and user.
 
-**Code:** `src/lib/carbon.ts` (estimates), `src/lib/ledger.ts` (credit rules), `src/components/CarbonImpact.tsx` (Item detail card), `src/api/carbon.ts` (data layer), `supabase/functions/_shared/climatiq.ts` (Climatiq client). Method, sources and limitations: `docs/carbon-credits.md`.
+**Code:** `src/lib/carbon.ts` (estimates), `src/lib/ledger.ts` (credit rules), `src/lib/swaps.ts` (when points are earned), `src/components/CarbonImpact.tsx` (Item detail card), `src/api/carbon.ts` (data layer), `supabase/functions/_shared/climatiq.ts` (Climatiq client). Method, sources and limitations: `docs/carbon-credits.md`; also explained in the app under ☰ → How carbon credits work.
 
 ---
 
@@ -256,9 +331,9 @@ Individual engagement is assessed in the **6 project labs**. Each member's work 
 | Member        | Role                |
 | ------------- | ------------------- |
 | Barry Sisk    | Lead / Scrum Master |
-| Aisha Hussein | _TBC_               |
-| Sean Keane    | _TBC_               |
-| _TBC_         | _TBC_               |
+| Aisha Hussein | QA Admin            |
+| Sean Keane    | Front End Wireframe |
+| Adam O'Keeffe | Back End Supabase   |
 
 Roles: **Lead / Scrum Master**, **Frontend**, **Backend**, **QA / Design**. Everyone writes code, tests and comments.
 

@@ -1,0 +1,316 @@
+{
+  "users": [
+    {
+      "uid": "seed-aoife",
+      "email": "aoife.seed@mintedmu.test",
+      "username": "aoife.seed"
+    },
+    {
+      "uid": "seed-cian",
+      "email": "cian.seed@mintedmu.test",
+      "username": "cian.seed"
+    },
+    {
+      "uid": "seed-niamh",
+      "email": "niamh.seed@mintedmu.test",
+      "username": "niamh.seed"
+    },
+    {
+      "uid": "seed-oisin",
+      "email": "oisin.seed@mintedmu.test",
+      "username": "oisin.seed"
+    }
+  ],
+  "items": [
+    {
+      "id": "seed-item-1",
+      "hoursAgo": 5,
+      "title": "Denim jacket",
+      "image": "https://images.unsplash.com/photo-1602515931029-16b4a8ff505a?w=600&q=70&fm=jpg&fit=crop",
+      "imageCredit": {
+        "photographer": "LOGAN WEAVER",
+        "source": "https://unsplash.com/photos/blue-denim-button-up-jacket--sM7LOq1_eU"
+      },
+      "condition": "Good",
+      "size": "M",
+      "category": "Women",
+      "subcategory": "Outerwear",
+      "status": "Active",
+      "description": "Lightly worn jacket. Plenty of wear left! Doesn’t fit me anymore so want to donate.",
+      "pickup": "Tierney Building, 9am on Mondays",
+      "ownerId": "seed-aoife",
+      "photos": [
+        "https://images.unsplash.com/photo-1602515931029-16b4a8ff505a?w=600&q=70&fm=jpg&fit=crop"
+      ],
+      "ownerName": "aoife.seed"
+    },
+    {
+      "id": "seed-item-2",
+      "hoursAgo": 10,
+      "title": "Rugby jersey",
+      "image": "https://images.unsplash.com/photo-1731341869734-f4cf8fe43a33?w=600&q=70&fm=jpg&fit=crop",
+      "imageCredit": {
+        "photographer": "Samuel Yongbo Kwon",
+        "source": "https://unsplash.com/photos/a-football-jersey-hangs-in-the-corner-of-a-room-7796gicbWKA"
+      },
+      "condition": "Like new",
+      "size": "L",
+      "category": "Sportswear",
+      "subcategory": "Tops",
+      "status": "Active",
+      "description": "Worn once. Washed and ready to go.",
+      "pickup": "Students’ Union, 1pm on Wednesdays",
+      "ownerId": "seed-cian",
+      "photos": [
+        "https://images.unsplash.com/photo-1731341869734-f4cf8fe43a33?w=600&q=70&fm=jpg&fit=crop"
+      ],
+      "ownerName": "cian.seed"
+    },
+    {
+      "id": "seed-item-3",
+      "hoursAgo": 15,
+      "title": "Wool coat",
+      "image": "https://images.unsplash.com/photo-1565532070333-43edd7d75c90?w=600&q=70&fm=jpg&fit=crop",
+      "imageCredit": {
+        "photographer": "Baby Natur",
+        "source": "https://unsplash.com/photos/hanged-yellow-coat-ibTHy8t7JvM"
+      },
+      "condition": "Fair",
+      "size": "S",
+      "category": "Men",
+      "subcategory": "Outerwear",
+      "status": "Active",
+      "description": "Warm winter coat with a small mark on one sleeve.",
+      "pickup": "Library entrance, 5pm on Fridays",
+      "ownerId": "seed-niamh",
+      "photos": [
+        "https://images.unsplash.com/photo-1565532070333-43edd7d75c90?w=600&q=70&fm=jpg&fit=crop"
+      ],
+      "ownerName": "niamh.seed"
+    },
+    {
+      "id": "seed-item-4",
+      "hoursAgo": 20,
+      "title": "Silk scarf",
+      "image": "https://images.unsplash.com/photo-1777795530497-205664bbd965?w=600&q=70&fm=jpg&fit=crop",
+      "imageCredit": {
+        "photographer": "Branislav Rodman",
+        "source": "https://unsplash.com/photos/a-white-bust-with-a-colorful-scarf-draped-around-it-XJJRjzkYTiY"
+      },
+      "condition": "New",
+      "size": "One size",
+      "category": "Designer",
+      "subcategory": "Accessories",
+      "status": "Completed",
+      "description": "Never worn, still has tags.",
+      "pickup": "Arts Building, 11am on Tuesdays",
+      "ownerId": "seed-oisin",
+      "photos": [
+        "https://images.unsplash.com/photo-1777795530497-205664bbd965?w=600&q=70&fm=jpg&fit=crop"
+      ],
+      "ownerName": "oisin.seed"
+    },
+    {
+      "id": "seed-item-5",
+      "hoursAgo": 25,
+      "title": "Running shorts",
+      "image": "https://images.unsplash.com/photo-1612032882906-2fa6f7b5f30f?w=600&q=70&fm=jpg&fit=crop",
+      "imageCredit": {
+        "photographer": "Philip Strong",
+        "source": "https://unsplash.com/photos/man-in-black-shorts-running-on-track-field-during-daytime-SQvRd2EVqLM"
+      },
+      "condition": "Good",
+      "size": "M",
+      "category": "Sportswear",
+      "subcategory": "Bottoms",
+      "status": "Active",
+      "description": "Lightweight shorts, good for training.",
+      "pickup": "Sports Centre, 6pm on Thursdays",
+      "ownerId": "seed-aoife",
+      "photos": [
+        "https://images.unsplash.com/photo-1612032882906-2fa6f7b5f30f?w=600&q=70&fm=jpg&fit=crop"
+      ],
+      "ownerName": "aoife.seed"
+    },
+    {
+      "id": "seed-item-6",
+      "hoursAgo": 30,
+      "title": "Linen shirt",
+      "image": "https://images.unsplash.com/photo-1740711152088-88a009e877bb?w=600&q=70&fm=jpg&fit=crop",
+      "imageCredit": {
+        "photographer": "Robert Richman",
+        "source": "https://unsplash.com/photos/a-blue-shirt-hanging-on-a-white-wall-vcTKFYNZop4"
+      },
+      "condition": "Like new",
+      "size": "L",
+      "category": "Men",
+      "subcategory": "Tops",
+      "status": "Completed",
+      "description": "Breathable shirt, perfect for summer.",
+      "pickup": "Science Building, 10am on Mondays",
+      "ownerId": "seed-cian",
+      "photos": [
+        "https://images.unsplash.com/photo-1740711152088-88a009e877bb?w=600&q=70&fm=jpg&fit=crop"
+      ],
+      "ownerName": "cian.seed"
+    },
+    {
+      "id": "seed-item-7",
+      "hoursAgo": 35,
+      "title": "Bundle of plain t-shirts",
+      "condition": "Good",
+      "size": "L",
+      "category": "Men",
+      "subcategory": "Tops",
+      "status": "Active",
+      "description": "Five plain cotton t-shirts. Washed and folded, all still in good shape.",
+      "pickup": "Students’ Union, 1pm on Wednesdays",
+      "image": "https://images.unsplash.com/photo-1792566369566-e13018cfdca0?w=600&q=70&fm=jpg&fit=crop",
+      "photos": [
+        "https://images.unsplash.com/photo-1792566369566-e13018cfdca0?w=600&q=70&fm=jpg&fit=crop"
+      ],
+      "imageCredit": {
+        "photographer": "AZUKI .V",
+        "source": "https://unsplash.com/photos/folded-t-shirts-in-color-gradient-ZVxatxTWrxw"
+      },
+      "ownerId": "seed-niamh",
+      "ownerName": "niamh.seed"
+    },
+    {
+      "id": "seed-item-8",
+      "hoursAgo": 40,
+      "title": "Blue straight-leg jeans",
+      "condition": "Like new",
+      "size": "10",
+      "category": "Women",
+      "subcategory": "Bottoms",
+      "status": "Active",
+      "description": "Worn twice. Bought the wrong size online and missed the return window.",
+      "pickup": "Library entrance, 5pm on Fridays",
+      "image": "https://images.unsplash.com/photo-1567281280539-ef3e12f49370?w=600&q=70&fm=jpg&fit=crop",
+      "photos": [
+        "https://images.unsplash.com/photo-1567281280539-ef3e12f49370?w=600&q=70&fm=jpg&fit=crop"
+      ],
+      "imageCredit": {
+        "photographer": "Jordyn Weber",
+        "source": "https://unsplash.com/photos/blue-denim-jeans-rSlRMiQ4u14"
+      },
+      "ownerId": "seed-oisin",
+      "ownerName": "oisin.seed"
+    },
+    {
+      "id": "seed-item-9",
+      "hoursAgo": 45,
+      "title": "Winter coat",
+      "condition": "Fair",
+      "size": "M",
+      "category": "Men",
+      "subcategory": "Outerwear",
+      "status": "Completed",
+      "description": "Warm wool-mix coat. One button replaced, otherwise fine.",
+      "pickup": "John Hume Building, 12pm on Tuesdays",
+      "image": "https://images.unsplash.com/photo-1773217509556-d64efab5f150?w=600&q=70&fm=jpg&fit=crop",
+      "photos": [
+        "https://images.unsplash.com/photo-1773217509556-d64efab5f150?w=600&q=70&fm=jpg&fit=crop"
+      ],
+      "imageCredit": {
+        "photographer": "Kamilla Isalieva",
+        "source": "https://unsplash.com/photos/various-coats-and-jackets-hanging-on-a-closet-rack-Byk1g2DPQcI"
+      },
+      "ownerId": "seed-aoife",
+      "ownerName": "aoife.seed"
+    },
+    {
+      "id": "seed-item-10",
+      "hoursAgo": 50,
+      "title": "Floral summer dress",
+      "condition": "Good",
+      "size": "12",
+      "category": "Women",
+      "subcategory": "Dresses",
+      "status": "Active",
+      "description": "Light cotton dress, perfect for May balls or the summer.",
+      "pickup": "Arts Building, 11am on Tuesdays",
+      "image": "https://images.unsplash.com/photo-1583316174775-bd6dc0e9f298?w=600&q=70&fm=jpg&fit=crop",
+      "photos": [
+        "https://images.unsplash.com/photo-1583316174775-bd6dc0e9f298?w=600&q=70&fm=jpg&fit=crop"
+      ],
+      "imageCredit": {
+        "photographer": "Markus Winkler",
+        "source": "https://unsplash.com/photos/womens-assorted-color-floral-dress-1lmPFQ7ZXeM"
+      },
+      "ownerId": "seed-cian",
+      "ownerName": "cian.seed"
+    },
+    {
+      "id": "seed-item-11",
+      "hoursAgo": 55,
+      "title": "White and blue trainers",
+      "condition": "Good",
+      "size": "9",
+      "category": "Sportswear",
+      "subcategory": "Footwear",
+      "status": "Completed",
+      "description": "Comfortable everyday trainers. Cleaned before listing.",
+      "pickup": "Sports Centre, 6pm on Thursdays",
+      "image": "https://images.unsplash.com/photo-1675626400054-78f95a8d7c75?w=600&q=70&fm=jpg&fit=crop",
+      "photos": [
+        "https://images.unsplash.com/photo-1675626400054-78f95a8d7c75?w=600&q=70&fm=jpg&fit=crop"
+      ],
+      "imageCredit": {
+        "photographer": "Derrick Payton",
+        "source": "https://unsplash.com/photos/a-pair-of-sneakers-with-blue-and-white-accents-LVmR_Pusqtg"
+      },
+      "ownerId": "seed-niamh",
+      "ownerName": "niamh.seed"
+    },
+    {
+      "id": "seed-item-12",
+      "hoursAgo": 60,
+      "title": "Leather tote bag",
+      "condition": "Like new",
+      "size": "One size",
+      "category": "Designer",
+      "subcategory": "Bags",
+      "status": "Active",
+      "description": "Roomy tote that fits a laptop. Barely used.",
+      "pickup": "TSI Building, 10am on Mondays",
+      "image": "https://images.unsplash.com/photo-1758818005874-f555e0932ef3?w=600&q=70&fm=jpg&fit=crop",
+      "photos": [
+        "https://images.unsplash.com/photo-1758818005874-f555e0932ef3?w=600&q=70&fm=jpg&fit=crop"
+      ],
+      "imageCredit": {
+        "photographer": "reza abdollahi",
+        "source": "https://unsplash.com/photos/a-textured-leather-tote-bag-with-tan-handles-A3CTF4T_erU"
+      },
+      "ownerId": "seed-oisin",
+      "ownerName": "oisin.seed"
+    }
+  ],
+  "exchanges": [
+    {
+      "item": "seed-item-4",
+      "giver": "seed-oisin",
+      "receiver": "seed-aoife",
+      "daysAgo": 12
+    },
+    {
+      "item": "seed-item-6",
+      "giver": "seed-cian",
+      "receiver": "seed-niamh",
+      "daysAgo": 9
+    },
+    {
+      "item": "seed-item-9",
+      "giver": "seed-aoife",
+      "receiver": "seed-oisin",
+      "daysAgo": 6
+    },
+    {
+      "item": "seed-item-11",
+      "giver": "seed-niamh",
+      "receiver": "seed-cian",
+      "daysAgo": 3
+    }
+  ]
+}

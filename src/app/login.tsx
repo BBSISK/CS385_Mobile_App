@@ -1,6 +1,7 @@
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
-  Alert,
+  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -10,19 +11,58 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { backendName, useAuth } from '../api/auth';
 
 /** Displays the student login form. */
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const router = useRouter();
+  const { signIn, signUp, resetPassword } = useAuth();
 
-  function handleLogin() {
+  /** Logs in (or creates the account), then opens Home. Errors show under the form. */
+  async function submit(action: typeof signIn) {
     if (!email.trim() || !password) {
-      Alert.alert('Missing details', 'Please enter your email and password.');
+      setError('Please enter your email and password.');
       return;
     }
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      await action(email, password);
+      router.replace('/');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Something went wrong. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
 
-    Alert.alert('Interface ready', "Your team's login service still needs to be connected.");
+  /** Emails a reset link to the address in the email box. Only needs the email, not the password. */
+  async function forgotPassword() {
+    if (!email.trim()) {
+      setNotice(null);
+      setError('Enter your student email above, then tap “Forgot password?” again.');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      await resetPassword(email);
+      setNotice(
+        `If there’s an account for ${email.trim()}, we’ve emailed it a link to reset the ` +
+          'password. Check your junk folder if it isn’t in your inbox within a few minutes.',
+      );
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Something went wrong. Please try again.');
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -36,6 +76,14 @@ export default function LoginScreen() {
 
         <View style={styles.card}>
           <Text style={styles.heading}>Welcome back</Text>
+
+          {backendName === 'mock' && (
+            <Text style={styles.demo} accessibilityRole="text">
+              Demo mode: there are no real accounts, so any email and password opens the demo
+              account (@username123). To use Firebase, set EXPO_PUBLIC_BACKEND=firebase in
+              .env.local and restart Expo with -c.
+            </Text>
+          )}
 
           <Text style={styles.label}>Student email</Text>
           <TextInput
@@ -65,19 +113,48 @@ export default function LoginScreen() {
           />
 
           <Pressable
-            style={({ pressed }) => [styles.loginButton, pressed && styles.pressed]}
+            style={styles.forgotButton}
             accessibilityRole="button"
-            onPress={handleLogin}
+            onPress={forgotPassword}
+            disabled={busy}
           >
-            <Text style={styles.buttonText}>Log in</Text>
+            <Text style={styles.forgotText}>Forgot password?</Text>
           </Pressable>
 
-          <Text style={styles.signupText}>New to MintedMU?</Text>
+          {notice && (
+            <Text style={styles.notice} accessibilityRole="alert">
+              {notice}
+            </Text>
+          )}
+
+          {error && (
+            <Text style={styles.error} accessibilityRole="alert">
+              {error}
+            </Text>
+          )}
+
+          <Pressable
+            style={({ pressed }) => [styles.loginButton, pressed && styles.pressed]}
+            accessibilityRole="button"
+            onPress={() => submit(signIn)}
+            disabled={busy}
+          >
+            {busy ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <Text style={styles.buttonText}>Log in</Text>
+            )}
+          </Pressable>
+
+          <Text style={styles.signupText}>
+            New to MintedMU? Enter your email and a password above, then:
+          </Text>
 
           <Pressable
             style={styles.signupButton}
             accessibilityRole="button"
-            onPress={() => Alert.alert('Create account', 'Registration is coming soon.')}
+            onPress={() => submit(signUp)}
+            disabled={busy}
           >
             <Text style={styles.link}>Create an account</Text>
           </Pressable>
@@ -144,11 +221,46 @@ const styles = StyleSheet.create({
     backgroundColor: '#FAFCFA',
     marginBottom: 18,
   },
+  forgotButton: {
+    alignSelf: 'flex-end',
+    minHeight: 44,
+    justifyContent: 'center',
+    marginTop: -10,
+    marginBottom: 6,
+  },
+  forgotText: {
+    color: '#21613F',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  notice: {
+    backgroundColor: '#E3F1E8',
+    color: '#174D38',
+    fontSize: 14,
+    lineHeight: 20,
+    padding: 12,
+    borderRadius: 12,
+    marginBottom: 12,
+  },
   loginButton: {
     backgroundColor: '#21613F',
     borderRadius: 12,
     padding: 16,
     alignItems: 'center',
+  },
+  demo: {
+    backgroundColor: '#FFF4D6',
+    color: '#5C4400',
+    fontSize: 13,
+    lineHeight: 18,
+    padding: 12,
+    borderRadius: 12,
+    marginBottom: 18,
+  },
+  error: {
+    color: '#B3261E',
+    fontSize: 14,
+    marginBottom: 12,
   },
   pressed: {
     opacity: 0.8,

@@ -2,11 +2,15 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { Button, Divider, IconButton, Snackbar, Text, useTheme } from 'react-native-paper';
+import { Button, Chip, Divider, IconButton, Snackbar, Text, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import CarbonImpact from '../../components/CarbonImpact';
 import ItemImage from '../../components/ItemImage';
-import { useItem } from '../../api/items';
+import { iconForType } from '../../constants/itemTypes';
+import { useAuth } from '../../api/auth';
+import { useIsMine, useItem } from '../../api/items';
+import { requestSwap, useMyRequestFor, useMySwaps } from '../../api/swaps';
+import SwapCard from '../../components/SwapCard';
 
 export default function ItemDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -14,9 +18,14 @@ export default function ItemDetail() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const [liked, setLiked] = useState(false);
-  const [requested, setRequested] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [requesting, setRequesting] = useState(false);
+  const { user } = useAuth();
+  const mySwaps = useMySwaps();
 
   const item = useItem(id);
+  const isMine = useIsMine(item); // hooks before the early return below
+  const myRequest = useMyRequestFor(id);
 
   if (!item) {
     return (
@@ -24,6 +33,19 @@ export default function ItemDetail() {
         <Text>Item not found</Text>
       </View>
     );
+  }
+
+  async function request() {
+    if (!item) return;
+    setRequesting(true);
+    try {
+      await requestSwap(item, mySwaps);
+      setMessage(`Request sent to @${item.ownerName ?? 'the owner'}`);
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : 'Couldn’t send the request. Try again.');
+    } finally {
+      setRequesting(false);
+    }
   }
 
   return (
@@ -40,7 +62,12 @@ export default function ItemDetail() {
             overflow: 'hidden', // clip the photo to the rounded corners
           }}
         >
-          <ItemImage uri={item.image} label={item.title} iconSize={96} />
+          <ItemImage
+            uri={item.image}
+            label={item.title}
+            iconSize={96}
+            placeholderIcon={iconForType(item.subcategory)}
+          />
           <IconButton
             icon={liked ? 'heart' : 'heart-outline'}
             mode="contained"
@@ -53,7 +80,8 @@ export default function ItemDetail() {
         <View style={{ paddingHorizontal: 16, paddingTop: 16 }}>
           <Text variant="titleLarge">{item.title}</Text>
           <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant, marginTop: 4 }}>
-            {item.condition} · {item.size} · Uploaded {item.uploaded}
+            {[item.condition, item.size, `Uploaded ${item.uploaded}`].filter(Boolean).join(' · ')}
+            {item.ownerName && !isMine ? ` · by @${item.ownerName}` : ''}
           </Text>
 
           <View style={{ marginTop: 16 }}>
@@ -80,17 +108,53 @@ export default function ItemDetail() {
         </View>
       </ScrollView>
 
-      <View style={{ flexDirection: 'row', gap: 12, padding: 16 }}>
-        <Button mode="contained" style={{ flex: 2 }} onPress={() => setRequested(true)}>
-          Request
-        </Button>
-        <Button mode="contained-tonal" style={{ flex: 1 }} onPress={() => setLiked(!liked)}>
-          {liked ? 'Liked' : 'Like'}
-        </Button>
-      </View>
+      {isMine ? (
+        // You can't request or like your own listing.
+        <View style={{ flexDirection: 'row', gap: 12, padding: 16, alignItems: 'center' }}>
+          <Chip icon="account-check-outline">Your listing</Chip>
+          {item.status === 'Active' ? (
+            <Button
+              mode="contained"
+              icon="pencil-outline"
+              style={{ flex: 1 }}
+              onPress={() => router.push({ pathname: '/edit/[id]', params: { id: item.id } })}
+            >
+              Edit listing
+            </Button>
+          ) : (
+            <Button
+              mode="contained-tonal"
+              style={{ flex: 1 }}
+              onPress={() =>
+                router.navigate({ pathname: '/wardrobe', params: { section: 'My items' } })
+              }
+            >
+              See your items
+            </Button>
+          )}
+        </View>
+      ) : myRequest ? (
+        // Already asked: show where the swap is up to, with the next step.
+        <SwapCard swap={myRequest} userId={user?.id ?? ''} />
+      ) : (
+        <View style={{ flexDirection: 'row', gap: 12, padding: 16 }}>
+          <Button
+            mode="contained"
+            style={{ flex: 2 }}
+            onPress={request}
+            loading={requesting}
+            disabled={requesting || item.status === 'Completed'}
+          >
+            {item.status === 'Completed' ? 'Swapped' : 'Request'}
+          </Button>
+          <Button mode="contained-tonal" style={{ flex: 1 }} onPress={() => setLiked(!liked)}>
+            {liked ? 'Liked' : 'Like'}
+          </Button>
+        </View>
+      )}
 
-      <Snackbar visible={requested} onDismiss={() => setRequested(false)} duration={2500}>
-        Request sent
+      <Snackbar visible={message !== null} onDismiss={() => setMessage(null)} duration={3000}>
+        {message}
       </Snackbar>
     </View>
   );

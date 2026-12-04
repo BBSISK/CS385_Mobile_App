@@ -1,5 +1,3 @@
-export const categories = ['All', 'Women', 'Men', 'Sportswear', 'Designer'];
-
 /**
  * Builds a phone-sized Unsplash image URL (600 px wide, compressed) from a photo ID.
  * `fm=jpg` forces JPEG: with `auto=format` Unsplash may send AVIF, which Expo Go on Android
@@ -10,19 +8,10 @@ export const categories = ['All', 'Women', 'Men', 'Sportswear', 'Designer'];
 export const unsplash = (photoId: string) =>
   `https://images.unsplash.com/${photoId}?w=600&q=70&fm=jpg&fit=crop`;
 
-export const browseCategories = [
-  'Tops',
-  'Bottoms',
-  'Outerwear',
-  'Dresses',
-  'Footwear',
-  'Accessories',
-  'Bags',
-];
-
 /**
  * Photo for each Browse category tile (free under the Unsplash License; see docs/image-credits.md).
- * Accessories reuses the silk scarf photo.
+ * Every listable type has one. "Scarves & hats" (and the older "Accessories" type) use the silk
+ * scarf photo. If a type is ever added without a photo, its tile shows an icon instead.
  */
 export const categoryImages: Record<
   string,
@@ -66,11 +55,79 @@ export const categoryImages: Record<
     photographer: 'reza abdollahi',
     source: 'https://unsplash.com/photos/a-textured-leather-tote-bag-with-tan-handles-A3CTF4T_erU',
   },
+  'Belts & other': {
+    image: unsplash('photo-1772668484294-ea21ccad1446'),
+    photographer: 'Pedro Bune',
+    source:
+      'https://unsplash.com/photos/wall-of-many-colorful-leather-belts-with-buckles-Zq2qXOrRaEE',
+  },
+  // Electrical
+  Laptops: {
+    image: unsplash('photo-1737301214226-3f959016436f'),
+    photographer: 'Jakub Żerdzicki',
+    source: 'https://unsplash.com/photos/a-laptop-computer-sitting-on-top-of-a-desk-wX062bi-T50',
+  },
+  'Tablets & e-readers': {
+    image: unsplash('photo-1594498257673-9f36b767286c'),
+    photographer: 'César Abner Martínez Aguilar',
+    source: 'https://unsplash.com/photos/person-holding-black-e-book-reader-RfLFAK6zRo0',
+  },
+  Phones: {
+    image: unsplash('photo-1729860649454-8e107bbf0d19'),
+    photographer: 'appshunter.io',
+    source: 'https://unsplash.com/photos/a-cell-phone-sitting-on-top-of-a-wooden-table-RvAzjmysKYk',
+  },
+  'Monitors & IT accessories': {
+    image: unsplash('photo-1764588029885-d115de3bda1e'),
+    photographer: 'Martin Katler',
+    source:
+      'https://unsplash.com/photos/computer-setup-with-monitor-keyboard-and-mouse-dUJWL1s6B8Q',
+  },
+  'Headphones & speakers': {
+    image: unsplash('photo-1793270705645-76aec01033dc'),
+    photographer: 'Amanz',
+    source: 'https://unsplash.com/photos/modern-grey-headphones-with-red-light-n6xqDVfQh2E',
+  },
+  'Kitchen appliances': {
+    image: unsplash('photo-1789304140039-8a072a77d343'),
+    photographer: 'Niko Caelis',
+    source: 'https://unsplash.com/photos/kettle-and-kitchen-appliances-on-counter-keyZ3wEeReI',
+  },
+  'Lamps & fans': {
+    image: unsplash('photo-1522771739844-6a9f6d5f14af'),
+    photographer: 'Christopher Jolly',
+    source: 'https://unsplash.com/photos/black-table-lamp-on-nightstand-GqbU78bdJFM',
+  },
+  'Mini fridges': {
+    image: unsplash('photo-1759772238095-d1ed3f036ad5'),
+    photographer: 'Illia Horokhovsky',
+    source: 'https://unsplash.com/photos/white-refrigerator-with-drinks-on-top-vaMTThpmTZI',
+  },
+  // Books
+  Textbooks: {
+    image: unsplash('photo-1776278705079-b2090290994e'),
+    photographer: 'Compagnons',
+    source: 'https://unsplash.com/photos/stack-of-books-on-a-table-U3NvR6JJuiw',
+  },
+  Hardbacks: {
+    image: unsplash('photo-1790847671594-53812098aeeb'),
+    photographer: 'Annie Spratt',
+    source: 'https://unsplash.com/photos/vintage-hardcover-books-on-shelf-m8WF7CmV_Ds',
+  },
+  Paperbacks: {
+    image: unsplash('photo-1610116306796-6fea9f4fae38'),
+    photographer: 'Gülfer ERGİN',
+    source: 'https://unsplash.com/photos/pile-of-open-paperback-books-LUGuCtvlk1Q',
+  },
 };
+
+categoryImages['Scarves & hats'] = categoryImages.Accessories;
 
 export const items = [
   {
     id: '1',
+    ownerId: 'randomuser99',
+    ownerName: 'randomuser99',
     title: 'Denim jacket',
     image: unsplash('photo-1602515931029-16b4a8ff505a'),
     imageCredit: {
@@ -89,6 +146,8 @@ export const items = [
   },
   {
     id: '2',
+    ownerId: 'anotheruser03',
+    ownerName: 'anotheruser03',
     title: 'Rugby jersey',
     image: unsplash('photo-1731341869734-f4cf8fe43a33'),
     imageCredit: {
@@ -107,6 +166,8 @@ export const items = [
   },
   {
     id: '3',
+    ownerId: 'imsosustainable',
+    ownerName: 'imsosustainable',
     title: 'Wool coat',
     image: unsplash('photo-1565532070333-43edd7d75c90'),
     imageCredit: {
@@ -124,6 +185,8 @@ export const items = [
   },
   {
     id: '4',
+    ownerId: 'username123',
+    ownerName: 'username123',
     title: 'Silk scarf',
     image: unsplash('photo-1777795530497-205664bbd965'),
     imageCredit: {
@@ -142,6 +205,8 @@ export const items = [
   },
   {
     id: '5',
+    ownerId: 'username123',
+    ownerName: 'username123',
     title: 'Running shorts',
     image: unsplash('photo-1612032882906-2fa6f7b5f30f'),
     imageCredit: {
@@ -160,6 +225,8 @@ export const items = [
   },
   {
     id: '6',
+    ownerId: 'username123',
+    ownerName: 'username123',
     title: 'Linen shirt',
     image: unsplash('photo-1740711152088-88a009e877bb'),
     imageCredit: {

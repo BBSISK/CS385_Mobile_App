@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import {
   Animated,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -12,8 +13,8 @@ import {
 } from 'react-native';
 import { Avatar, Drawer, Text, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAuth } from '../api/auth';
 import { useCarbonSummary } from '../api/carbon';
-import { user } from '../constants/mockData';
 import { useMenu } from './MenuContext';
 
 type MenuLink = {
@@ -95,29 +96,24 @@ export default function NavDrawer() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { isOpen, closeMenu } = useMenu();
-  const { data: carbon } = useCarbonSummary(user.username);
+  const { user, signOut } = useAuth();
+  const { data: carbon } = useCarbonSummary(user?.id ?? '');
 
   const panelWidth = Math.min(320, width * 0.85);
 
-  // `visible` keeps the Modal mounted while the closing slide plays.
-  const [visible, setVisible] = useState(isOpen);
-  const [wasOpen, setWasOpen] = useState(isOpen);
-  if (isOpen !== wasOpen) {
-    // Show the Modal as soon as the menu opens (React's "adjust state on prop change" pattern).
-    setWasOpen(isOpen);
-    if (isOpen) setVisible(true);
-  }
-
-  const [slide] = useState(() => new Animated.Value(0)); // 0 = closed, 1 = open
+  // Slide the panel in each time the menu opens. The Modal itself is shown and hidden
+  // directly by `isOpen`, so nothing can race and leave it closed (the old exit animation
+  // could set it back to hidden straight after opening).
+  const [slide] = useState(() => new Animated.Value(0)); // 0 = off screen, 1 = in place
 
   useEffect(() => {
+    if (!isOpen) return;
+    slide.setValue(0);
     Animated.timing(slide, {
-      toValue: isOpen ? 1 : 0,
-      duration: isOpen ? 220 : 180,
-      useNativeDriver: true,
-    }).start(({ finished }) => {
-      if (finished && !isOpen) setVisible(false);
-    });
+      toValue: 1,
+      duration: 220,
+      useNativeDriver: Platform.OS !== 'web', // the native driver doesn't exist on web
+    }).start();
   }, [isOpen, slide]);
 
   const go = (href: Href) => {
@@ -129,21 +125,19 @@ export default function NavDrawer() {
 
   return (
     <Modal
-      visible={visible}
+      visible={isOpen}
       transparent
-      animationType="none"
+      animationType="fade"
       statusBarTranslucent
       onRequestClose={closeMenu} // Android back button closes the menu
     >
       {/* Dimmed background: tap anywhere outside the panel to close */}
-      <Animated.View style={[StyleSheet.absoluteFill, { opacity: slide }]}>
-        <Pressable
-          style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.backdrop }]}
-          onPress={closeMenu}
-          accessibilityRole="button"
-          accessibilityLabel="Close menu"
-        />
-      </Animated.View>
+      <Pressable
+        style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.backdrop }]}
+        onPress={closeMenu}
+        accessibilityRole="button"
+        accessibilityLabel="Close menu"
+      />
 
       <Animated.View
         style={{
@@ -163,7 +157,7 @@ export default function NavDrawer() {
           <View style={{ paddingTop: insets.top + 24, paddingHorizontal: 28, paddingBottom: 12 }}>
             <Avatar.Icon size={56} icon="account" />
             <Text variant="titleMedium" style={{ marginTop: 12 }}>
-              @{user.username}
+              @{user?.username}
             </Text>
             <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
               {carbon.points.toLocaleString()} points · {carbon.kgCo2e} kg CO₂e saved
@@ -184,13 +178,17 @@ export default function NavDrawer() {
             </Drawer.Section>
           ))}
 
-          <Drawer.Item label="Sign out" icon="logout" disabled />
-          <Text
-            variant="bodySmall"
-            style={{ marginHorizontal: 28, color: theme.colors.onSurfaceVariant }}
-          >
-            Available once accounts go live
-          </Text>
+          <Drawer.Section showDivider={false}>
+            <Drawer.Item
+              label="Sign out"
+              icon="logout"
+              onPress={async () => {
+                closeMenu();
+                await signOut(); // the layout then sends everyone signed out to /login
+                router.replace('/login');
+              }}
+            />
+          </Drawer.Section>
         </ScrollView>
       </Animated.View>
     </Modal>

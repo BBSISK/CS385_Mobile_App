@@ -7,11 +7,13 @@ type Props = {
   label: string;
   /** Photo for the category. Without one, the tile shows the placeholder icon. */
   image?: string;
+  /** Icon shown when there's no photo. */
+  icon?: string;
   onPress?: () => void;
 };
 
 /** A Browse tile: a photo of the category with its name underneath. */
-export default function CategoryTile({ label, image, onPress }: Props) {
+export default function CategoryTile({ label, image, icon, onPress }: Props) {
   const theme = useTheme();
   return (
     <Pressable
@@ -28,7 +30,7 @@ export default function CategoryTile({ label, image, onPress }: Props) {
           overflow: 'hidden', // clip the photo to the rounded corners
         }}
       >
-        <ItemImage uri={image} label={label} iconSize={44} />
+        <ItemImage uri={image} label={label} iconSize={44} placeholderIcon={icon} />
       </View>
       <Text variant="labelLarge" style={{ marginTop: 8, marginLeft: 12 }}>
         {label}
