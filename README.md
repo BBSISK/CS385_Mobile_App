@@ -6,6 +6,8 @@ Items are listed under **four headings: Clothes, Accessories, Electrical and Boo
 
 Built for **CS385 Mobile Apps Development** (Maynooth University, 2026–27) under the module theme **"A sustainable environment"**.
 
+**Live demo:** https://mintedmu.onrender.com (web build, redeployed on every merge to `main`).
+
 ![CI](https://github.com/BBSISK/CS385_Mobile_App/actions/workflows/ci.yml/badge.svg)
 
 ---
@@ -26,7 +28,7 @@ Moving to Supabase means writing `src/backend/supabase/index.ts` and setting `EX
 
 ---
 
-## Current status (2 December 2026, Sprint 7)
+## Current status (4 December 2026, Sprint 7)
 
 | Area                                                             | Status                                                           |
 | ---------------------------------------------------------------- | ---------------------------------------------------------------- |
@@ -35,6 +37,10 @@ Moving to Supabase means writing `src/backend/supabase/index.ts` and setting `EX
 | Sign up, log in, sign out                                        | ✅ Done (Firebase interim; Supabase to follow)                   |
 | List an item with photos and a live carbon estimate              | ✅ Done; photos upload to cloud storage                          |
 | Live listings on Home and Browse; Wardrobe → My items            | ✅ Done                                                          |
+| Edit your own listing (until it's swapped)                       | ✅ Done (CS385-70)                                               |
+| Four headings: Clothes, Accessories, Electrical, Books           | ✅ Done (CS385-71), with official carbon factors for each        |
+| Stock photo for every item type on Browse                        | ✅ Done (CS385-72), credits in `docs/image-credits.md`           |
+| Web version on Render                                            | ✅ Live (CS385-69): https://mintedmu.onrender.com                |
 | **Swap flow**: request → accept → both confirm → points          | ✅ Done (CS385-68), enforced by server-side security rules       |
 | Carbon calculator and credit ledger rules                        | ✅ Done as tested pure functions (`src/lib`)                     |
 | Profile carbon totals from completed swaps                       | ✅ Done                                                          |
@@ -46,7 +52,7 @@ Moving to Supabase means writing `src/backend/supabase/index.ts` and setting `EX
 | Messages                                                         | ⏳ Placeholder                                                   |
 | Maynooth-only sign-up (email domain check and verification)      | ⏳ Planned                                                       |
 | Admin dashboard                                                  | ⏳ Not started                                                   |
-| Tooling: ESLint, Prettier, Husky, Jest (138 tests), CI           | ✅ Done                                                          |
+| Tooling: ESLint, Prettier, Husky, Jest (163 tests), CI           | ✅ Done                                                          |
 
 ---
 
@@ -60,17 +66,18 @@ Moving to Supabase means writing `src/backend/supabase/index.ts` and setting `EX
 
 ## Features
 
-| Screen            | File                                        | What it does                                                                                                 | Status                                      |
-| ----------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------- |
-| **Log in**        | `src/app/login.tsx`                         | Log in or create an account; signed-out students are sent here                                               | Built                                       |
-| **Home**          | `src/app/index.tsx`                         | Search and filter chips (All, Women, Men, Sportswear, Designer) over live listings; swapped items are hidden | Built                                       |
-| **Browse**        | `src/app/browse.tsx`, `category/[name].tsx` | Category tiles (Tops, Bottoms, Outerwear, Dresses, Footwear, Accessories, Bags), then a searchable list      | Built                                       |
-| **Item detail**   | `src/app/item/[id].tsx`                     | Photos, condition, size, owner, pickup, **carbon saving and points**; Request, then the swap's live status   | Built                                       |
-| **List (Upload)** | `src/app/list.tsx`                          | Up to 3 photos, title, description, sub-category, condition, size and pickup, with a live carbon estimate    | Built                                       |
-| **Wardrobe**      | `src/app/wardrobe.tsx`                      | My items (your own listings), Scheduled swaps (Upcoming, Requests, History), Messages                        | Built except Messages and Liked             |
-| **Profile**       | `src/app/profile.tsx`                       | Dashboard (**carbon points**, items donated, **kg CO₂e saved**), Reviews, Notifications                      | Points real; Reviews and Notifications demo |
-| **Side menu**     | `src/components/NavDrawer.tsx`              | Shortcuts, How carbon credits work, Settings, Help & FAQ, About, Sign out                                    | Built                                       |
-| **Admin**         | —                                           | All transactions with filters, analytics (KPI tiles and charts), and moderation of reported listings         | Not started                                 |
+| Screen            | File                                        | What it does                                                                                                                  | Status                                      |
+| ----------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| **Log in**        | `src/app/login.tsx`                         | Log in or create an account; signed-out students are sent here                                                                | Built                                       |
+| **Home**          | `src/app/index.tsx`                         | Search and filter chips (All, Clothes, Accessories, Electrical, Books) over live listings; swapped items are hidden           | Built                                       |
+| **Browse**        | `src/app/browse.tsx`, `category/[name].tsx` | A section per heading with a photo tile for each type (e.g. Laptops, Textbooks), then a searchable list                       | Built                                       |
+| **Item detail**   | `src/app/item/[id].tsx`                     | Photos, condition, size, owner, pickup, **carbon saving and points**; Request, then the swap's live status                    | Built                                       |
+| **List (Upload)** | `src/app/list.tsx`                          | Up to 3 photos, title, description, heading then type, condition, size (clothes only) and pickup, with a live carbon estimate | Built                                       |
+| **Edit listing**  | `src/app/edit/[id].tsx`                     | The owner changes any detail or photo of their listing while it's still available                                             | Built                                       |
+| **Wardrobe**      | `src/app/wardrobe.tsx`                      | My items (your own listings, tap to edit), Scheduled swaps (Upcoming, Requests, History), Messages                            | Built except Messages and Liked             |
+| **Profile**       | `src/app/profile.tsx`                       | Dashboard (**carbon points**, items donated, **kg CO₂e saved**), Reviews, Notifications                                       | Points real; Reviews and Notifications demo |
+| **Side menu**     | `src/components/NavDrawer.tsx`              | Shortcuts, How carbon credits work, Settings, Help & FAQ, About, Sign out                                                     | Built                                       |
+| **Admin**         | —                                           | All transactions with filters, analytics (KPI tiles and charts), and moderation of reported listings                          | Not started                                 |
 
 ### The swap loop
 
@@ -96,7 +103,9 @@ List item → Another student requests it → Owner accepts (or declines)
 | Navigation         | Expo Router, routes in `src/app` (tabs: Home, Browse, List, Wardrobe, Profile)     |
 | Backend (target)   | **Supabase**: auth, Postgres, Row Level Security, Edge Functions                   |
 | Backend (interim)  | **Firebase**: Auth, Cloud Firestore, Cloud Storage, security rules                 |
-| Carbon data        | **Climatiq** API (UK government clothing factor), with an offline fallback table   |
+| Carbon data        | UK government (DESNZ) material factors, clothing via the **Climatiq** API; WRAP    |
+| Images             | Free Unsplash stock photos for Browse tiles (`docs/image-credits.md`)              |
+| Hosting (web demo) | **Render** static site (`render.yaml`)                                             |
 | Data layer         | Hooks in `src/api` over one `Backend` interface (`src/backend`); live updates      |
 | Testing            | Jest, React Native Testing Library, Expo Router testing; full two-person swap test |
 | Quality            | ESLint, Prettier, Husky pre-commit hooks, GitHub Actions CI                        |
@@ -173,20 +182,23 @@ npx expo install --check   # are our packages the versions SDK 58 expects?
 ```
 src/
   app/               Screens and routes (Expo Router): index, browse, list, wardrobe, profile, login,
-                     item/[id], category/[name], settings, help, about, carbon-info, _layout
-  api/               Hooks the screens use: useItems, addItem, useAuth, useMySwaps, useCarbonSummary…
+                     item/[id], edit/[id], category/[name], settings, help, about, carbon-info, _layout
+  api/               Hooks the screens use: useItems, addItem, updateItem, useAuth, useMySwaps, useCarbonSummary…
   backend/           One Backend interface (types.ts) and its implementations:
     supabase/          the intended backend (slot to be built)
     firebase/          interim backend: the only code that imports the Firebase SDK
     mock.ts            in-memory demo data for tests and offline demos
-  components/        Shared UI (TopBar, NavDrawer, ItemCard, SwapCard, CarbonImpact…)
-  constants/         Theme and mock data
-  lib/               Pure, unit-tested rules: carbon.ts (estimates), ledger.ts (credits), swaps.ts (swap steps)
+  components/        Shared UI (TopBar, NavDrawer, ItemCard, ListingForm, SwapCard, CarbonImpact…)
+  constants/         Theme, icons per heading and type, Browse tile photos and mock data
+  lib/               Pure, unit-tested rules: carbon.ts (headings, types, estimates), listing.ts (form checks),
+                     ledger.ts (credits), swaps.ts (swap steps)
 supabase/functions/  Server-side code for Supabase Edge Functions (holds secret keys; the app must never import it)
   _shared/climatiq.ts  Climatiq client: fetches the clothing factor, handles errors, falls back
 scripts/seed/        Demo data and the seed script (Firebase Admin SDK)
 firestore.rules      Interim Firebase security rules (storage.rules for photos)
-docs/                Backend setup and Supabase mapping, carbon method and sources, Supabase data spec
+docs/                Backend setup and Supabase mapping, Render deploy, carbon method and sources,
+                     image credits, Supabase data spec
+render.yaml          Render static-site blueprint for the web demo
 .github/             PR template and CI workflow
 ```
 
@@ -211,7 +223,7 @@ The Supabase tables, Row Level Security and `complete_exchange()` function for t
 
 ### Carbon credits
 
-Each clothing sub-category has a typical weight. The saving from a swap is:
+Each type of item has a typical weight and is matched to the UK government factor for what it's mostly made of. The saving from a swap is:
 
 ```
 kg CO₂e saved = typical weight (kg) × material factor (kg CO₂e per kg) × 0.646

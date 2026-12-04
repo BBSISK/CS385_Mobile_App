@@ -10,8 +10,8 @@ export const unsplash = (photoId: string) =>
 
 /**
  * Photo for each Browse category tile (free under the Unsplash License; see docs/image-credits.md).
- * "Scarves & hats" (and the older "Accessories" type) use the silk scarf photo. Electrical and
- * book types have no photo yet: their tiles show an icon instead.
+ * Every listable type has one. "Scarves & hats" (and the older "Accessories" type) use the silk
+ * scarf photo. If a type is ever added without a photo, its tile shows an icon instead.
  */
 export const categoryImages: Record<
   string,
@@ -54,6 +54,70 @@ export const categoryImages: Record<
     image: unsplash('photo-1758818005874-f555e0932ef3'),
     photographer: 'reza abdollahi',
     source: 'https://unsplash.com/photos/a-textured-leather-tote-bag-with-tan-handles-A3CTF4T_erU',
+  },
+  'Belts & other': {
+    image: unsplash('photo-1772668484294-ea21ccad1446'),
+    photographer: 'Pedro Bune',
+    source:
+      'https://unsplash.com/photos/wall-of-many-colorful-leather-belts-with-buckles-Zq2qXOrRaEE',
+  },
+  // Electrical
+  Laptops: {
+    image: unsplash('photo-1737301214226-3f959016436f'),
+    photographer: 'Jakub Żerdzicki',
+    source: 'https://unsplash.com/photos/a-laptop-computer-sitting-on-top-of-a-desk-wX062bi-T50',
+  },
+  'Tablets & e-readers': {
+    image: unsplash('photo-1594498257673-9f36b767286c'),
+    photographer: 'César Abner Martínez Aguilar',
+    source: 'https://unsplash.com/photos/person-holding-black-e-book-reader-RfLFAK6zRo0',
+  },
+  Phones: {
+    image: unsplash('photo-1729860649454-8e107bbf0d19'),
+    photographer: 'appshunter.io',
+    source: 'https://unsplash.com/photos/a-cell-phone-sitting-on-top-of-a-wooden-table-RvAzjmysKYk',
+  },
+  'Monitors & IT accessories': {
+    image: unsplash('photo-1764588029885-d115de3bda1e'),
+    photographer: 'Martin Katler',
+    source:
+      'https://unsplash.com/photos/computer-setup-with-monitor-keyboard-and-mouse-dUJWL1s6B8Q',
+  },
+  'Headphones & speakers': {
+    image: unsplash('photo-1793270705645-76aec01033dc'),
+    photographer: 'Amanz',
+    source: 'https://unsplash.com/photos/modern-grey-headphones-with-red-light-n6xqDVfQh2E',
+  },
+  'Kitchen appliances': {
+    image: unsplash('photo-1789304140039-8a072a77d343'),
+    photographer: 'Niko Caelis',
+    source: 'https://unsplash.com/photos/kettle-and-kitchen-appliances-on-counter-keyZ3wEeReI',
+  },
+  'Lamps & fans': {
+    image: unsplash('photo-1522771739844-6a9f6d5f14af'),
+    photographer: 'Christopher Jolly',
+    source: 'https://unsplash.com/photos/black-table-lamp-on-nightstand-GqbU78bdJFM',
+  },
+  'Mini fridges': {
+    image: unsplash('photo-1759772238095-d1ed3f036ad5'),
+    photographer: 'Illia Horokhovsky',
+    source: 'https://unsplash.com/photos/white-refrigerator-with-drinks-on-top-vaMTThpmTZI',
+  },
+  // Books
+  Textbooks: {
+    image: unsplash('photo-1776278705079-b2090290994e'),
+    photographer: 'Compagnons',
+    source: 'https://unsplash.com/photos/stack-of-books-on-a-table-U3NvR6JJuiw',
+  },
+  Hardbacks: {
+    image: unsplash('photo-1790847671594-53812098aeeb'),
+    photographer: 'Annie Spratt',
+    source: 'https://unsplash.com/photos/vintage-hardcover-books-on-shelf-m8WF7CmV_Ds',
+  },
+  Paperbacks: {
+    image: unsplash('photo-1610116306796-6fea9f4fae38'),
+    photographer: 'Gülfer ERGİN',
+    source: 'https://unsplash.com/photos/pile-of-open-paperback-books-LUGuCtvlk1Q',
   },
 };
 
