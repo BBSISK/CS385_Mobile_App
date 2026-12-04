@@ -9,6 +9,8 @@
  * Suggested mapping (docs/backend.md has the full table):
  *   auth.signIn / signUp / signOut   supabase.auth.signInWithPassword / signUp / signOut
  *   auth.onAuthChange                supabase.auth.onAuthStateChange
+ *   auth.resetPassword               supabase.auth.resetPasswordForEmail (plus a page that
+ *                                    calls supabase.auth.updateUser({ password }))
  *   items.subscribe                  select from `items` order by created_at desc,
  *                                    then a realtime channel on `items` to re-send the list
  *   items.create                     insert into `items` (owner_id = auth.uid()) returning *
@@ -43,6 +45,9 @@ export function createSupabaseBackend(): Backend {
         throw notBuilt('create account');
       },
       signOut: async () => {},
+      resetPassword: async () => {
+        throw notBuilt('password reset');
+      },
     },
     items: {
       subscribe(_onItems, onError) {

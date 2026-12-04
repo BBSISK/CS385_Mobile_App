@@ -18,9 +18,10 @@ export default function LoginScreen() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
-  const { signIn, signUp } = useAuth();
+  const { signIn, signUp, resetPassword } = useAuth();
 
   /** Logs in (or creates the account), then opens Home. Errors show under the form. */
   async function submit(action: typeof signIn) {
@@ -30,9 +31,33 @@ export default function LoginScreen() {
     }
     setBusy(true);
     setError(null);
+    setNotice(null);
     try {
       await action(email, password);
       router.replace('/');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Something went wrong. Please try again.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /** Emails a reset link to the address in the email box. Only needs the email, not the password. */
+  async function forgotPassword() {
+    if (!email.trim()) {
+      setNotice(null);
+      setError('Enter your student email above, then tap “Forgot password?” again.');
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      await resetPassword(email);
+      setNotice(
+        `If there’s an account for ${email.trim()}, we’ve emailed it a link to reset the ` +
+          'password. Check your junk folder if it isn’t in your inbox within a few minutes.',
+      );
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Something went wrong. Please try again.');
     } finally {
@@ -86,6 +111,21 @@ export default function LoginScreen() {
             autoComplete="current-password"
             accessibilityLabel="Password"
           />
+
+          <Pressable
+            style={styles.forgotButton}
+            accessibilityRole="button"
+            onPress={forgotPassword}
+            disabled={busy}
+          >
+            <Text style={styles.forgotText}>Forgot password?</Text>
+          </Pressable>
+
+          {notice && (
+            <Text style={styles.notice} accessibilityRole="alert">
+              {notice}
+            </Text>
+          )}
 
           {error && (
             <Text style={styles.error} accessibilityRole="alert">
@@ -180,6 +220,27 @@ const styles = StyleSheet.create({
     color: '#18392A',
     backgroundColor: '#FAFCFA',
     marginBottom: 18,
+  },
+  forgotButton: {
+    alignSelf: 'flex-end',
+    minHeight: 44,
+    justifyContent: 'center',
+    marginTop: -10,
+    marginBottom: 6,
+  },
+  forgotText: {
+    color: '#21613F',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  notice: {
+    backgroundColor: '#E3F1E8',
+    color: '#174D38',
+    fontSize: 14,
+    lineHeight: 20,
+    padding: 12,
+    borderRadius: 12,
+    marginBottom: 12,
   },
   loginButton: {
     backgroundColor: '#21613F',
