@@ -57,7 +57,7 @@ Auth and Firestore are free on the Spark plan. No card is needed.
    npx expo start -c --tunnel ngrok
    ```
 
-8. In the app: the login screen appears. Enter an email and a password of 6 or more characters and tap **Create an account**.
+8. In the app: the login screen appears. Tap **Create an account**, then enter your email and a password of 6 or more characters (twice) and tap **Create account**.
 
 Each teammate needs the same `.env.local`. Share it privately, not through git: `.env*.local` is in `.gitignore`.
 

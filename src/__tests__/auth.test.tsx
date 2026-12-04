@@ -64,6 +64,55 @@ describe('signing in and out', () => {
     expect(await screen.findByText('That email address doesn’t look right.')).toBeTruthy();
   });
 
+  it('opens a separate Create account screen, keeping the email typed so far', async () => {
+    await mockBackend.auth.signOut();
+    await renderRouter(APP_DIR, { initialUrl: '/login' });
+
+    await fireEvent.changeText(screen.getByLabelText('Student email'), 'new.student@mumail.ie');
+    await fireEvent.press(screen.getByText('Create an account'));
+
+    expect(await screen.findByText('Create your account')).toBeTruthy();
+    expect(screen).toHavePathname('/signup');
+    expect(screen.getByLabelText('Student email').props.value).toBe('new.student@mumail.ie');
+  });
+
+  it('stays on Create account when signed out, and goes back to Log in', async () => {
+    await mockBackend.auth.signOut();
+    await renderRouter(APP_DIR, { initialUrl: '/signup' });
+
+    expect(await screen.findByText('Create your account')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Already have an account? Log in'));
+
+    expect(await screen.findByText('Welcome back')).toBeTruthy();
+    expect(screen).toHavePathname('/login');
+  });
+
+  it('checks the passwords match before creating the account', async () => {
+    await mockBackend.auth.signOut();
+    await renderRouter(APP_DIR, { initialUrl: '/signup' });
+
+    await fireEvent.changeText(screen.getByLabelText('Student email'), 'new.student@mumail.ie');
+    await fireEvent.changeText(screen.getByLabelText('Choose a password'), 'secret123');
+    await fireEvent.changeText(screen.getByLabelText('Confirm password'), 'secret999');
+    await fireEvent.press(screen.getByText('Create account'));
+
+    expect(screen.getByText('The two passwords don’t match.')).toBeTruthy();
+    expect(mockBackend.auth.currentUser()).toBeNull();
+  });
+
+  it('creates the account and opens Home', async () => {
+    await mockBackend.auth.signOut();
+    await renderRouter(APP_DIR, { initialUrl: '/signup' });
+
+    await fireEvent.changeText(screen.getByLabelText('Student email'), 'new.student@mumail.ie');
+    await fireEvent.changeText(screen.getByLabelText('Choose a password'), 'secret123');
+    await fireEvent.changeText(screen.getByLabelText('Confirm password'), 'secret123');
+    await fireEvent.press(screen.getByText('Create account'));
+
+    expect(await screen.findByText('Denim jacket', {}, { timeout: 4000 })).toBeTruthy();
+    expect(screen).toHavePathname('/');
+  });
+
   it('logs in and opens Home', async () => {
     await mockBackend.auth.signOut();
     await renderRouter(APP_DIR, { initialUrl: '/login' });

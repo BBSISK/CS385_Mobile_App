@@ -24,6 +24,7 @@ const hiddenScreens = [
   'help',
   'about',
   'login',
+  'signup',
   'edit/[id]',
 ] as const;
 
@@ -34,10 +35,12 @@ function TabsLayout() {
   const { user, ready } = useAuth();
   const navigationReady = Boolean(useRootNavigationState()?.key);
 
-  // Signed out (or never signed in): send them to the login screen. Wait until navigation is
-  // mounted, because navigating any earlier is an error on phones.
+  // Signed out (or never signed in): send them to the login screen, unless they're already on
+  // it or on Create account. Wait until navigation is mounted, because navigating any earlier
+  // is an error on phones.
   useEffect(() => {
-    if (navigationReady && ready && !user && pathname !== '/login') router.replace('/login');
+    const signedOutScreen = pathname === '/login' || pathname === '/signup';
+    if (navigationReady && ready && !user && !signedOutScreen) router.replace('/login');
   }, [navigationReady, ready, user, pathname, router]);
 
   return (
@@ -75,15 +78,6 @@ function TabsLayout() {
         options={{
           tabBarButton: () => null,
           tabBarItemStyle: { display: 'none' }, // don't reserve an empty slot in the tab bar
-          tabBarStyle: { display: 'none' },
-        }}
-      />
-      {/* Chat screen: reached from the Messages tab, no tab bar (matches the Figma chat design) */}
-      <Tabs.Screen
-        name="chat/[id]"
-        options={{
-          tabBarButton: () => null,
-          tabBarItemStyle: { display: 'none' },
           tabBarStyle: { display: 'none' },
         }}
       />

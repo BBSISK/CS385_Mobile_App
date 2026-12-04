@@ -36,6 +36,7 @@ Moving to Supabase means writing `src/backend/supabase/index.ts` and setting `EX
 | Side menu: Settings, Help & FAQ, About, How carbon credits work  | ✅ Done (Settings not saved yet)                                 |
 | Sign up, log in, sign out                                        | ✅ Done (Firebase interim; Supabase to follow)                   |
 | Forgot password (emailed reset link)                             | ✅ Done (CS385-73)                                               |
+| Separate Create account screen (email, password, confirm)        | ✅ Done (CS385-81)                                               |
 | List an item with photos and a live carbon estimate              | ✅ Done; photos upload to cloud storage                          |
 | Live listings on Home and Browse; Wardrobe → My items            | ✅ Done                                                          |
 | Edit your own listing (until it's swapped)                       | ✅ Done (CS385-70)                                               |
@@ -53,7 +54,7 @@ Moving to Supabase means writing `src/backend/supabase/index.ts` and setting `EX
 | Messages                                                         | ⏳ Placeholder                                                   |
 | Maynooth-only sign-up (email domain check and verification)      | ⏳ Planned                                                       |
 | Admin dashboard                                                  | ⏳ Not started                                                   |
-| Tooling: ESLint, Prettier, Husky, Jest (167 tests), CI           | ✅ Done                                                          |
+| Tooling: ESLint, Prettier, Husky, Jest (177 tests), CI           | ✅ Done                                                          |
 
 ### Still to do (agreed 4 December 2026)
 
@@ -66,7 +67,6 @@ Moving to Supabase means writing `src/backend/supabase/index.ts` and setting `EX
 | **CS385-78** | Admin account with reports on total credits                                | Aisha        |
 | **CS385-79** | After a completed swap, prompt both students to review and rate each other | Seán         |
 | **CS385-80** | Guardrail against circular and duplicate swaps (stop gaming the points)    | Barry        |
-| **CS385-81** | Make "Create an account" obvious on the login screen                       | _Unassigned_ |
 | **CS385-82** | Record the screencast video of the app working                             | _Unassigned_ |
 
 ---
@@ -81,18 +81,19 @@ Moving to Supabase means writing `src/backend/supabase/index.ts` and setting `EX
 
 ## Features
 
-| Screen            | File                                        | What it does                                                                                                                  | Status                                      |
-| ----------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| **Log in**        | `src/app/login.tsx`                         | Log in, create an account, or get a password reset email; signed-out students are sent here                                   | Built                                       |
-| **Home**          | `src/app/index.tsx`                         | Search and filter chips (All, Clothes, Accessories, Electrical, Books) over live listings; swapped items are hidden           | Built                                       |
-| **Browse**        | `src/app/browse.tsx`, `category/[name].tsx` | A section per heading with a photo tile for each type (e.g. Laptops, Textbooks), then a searchable list                       | Built                                       |
-| **Item detail**   | `src/app/item/[id].tsx`                     | Photos, condition, size, owner, pickup, **carbon saving and points**; Request, then the swap's live status                    | Built                                       |
-| **List (Upload)** | `src/app/list.tsx`                          | Up to 3 photos, title, description, heading then type, condition, size (clothes only) and pickup, with a live carbon estimate | Built                                       |
-| **Edit listing**  | `src/app/edit/[id].tsx`                     | The owner changes any detail or photo of their listing while it's still available                                             | Built                                       |
-| **Wardrobe**      | `src/app/wardrobe.tsx`                      | My items (your own listings, tap to edit), Scheduled swaps (Upcoming, Requests, History), Messages                            | Built except Messages and Liked             |
-| **Profile**       | `src/app/profile.tsx`                       | Dashboard (**carbon points**, items donated, **kg CO₂e saved**), Reviews, Notifications                                       | Points real; Reviews and Notifications demo |
-| **Side menu**     | `src/components/NavDrawer.tsx`              | Shortcuts, How carbon credits work, Settings, Help & FAQ, About, Sign out                                                     | Built                                       |
-| **Admin**         | —                                           | All transactions with filters, analytics (KPI tiles and charts), and moderation of reported listings                          | Not started                                 |
+| Screen             | File                                        | What it does                                                                                                                  | Status                                      |
+| ------------------ | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| **Log in**         | `src/app/login.tsx`                         | Log in or get a password reset email; signed-out students are sent here                                                       | Built                                       |
+| **Create account** | `src/app/signup.tsx`                        | Separate sign-up screen: email, password and confirm password, checked before anything is sent                                | Built                                       |
+| **Home**           | `src/app/index.tsx`                         | Search and filter chips (All, Clothes, Accessories, Electrical, Books) over live listings; swapped items are hidden           | Built                                       |
+| **Browse**         | `src/app/browse.tsx`, `category/[name].tsx` | A section per heading with a photo tile for each type (e.g. Laptops, Textbooks), then a searchable list                       | Built                                       |
+| **Item detail**    | `src/app/item/[id].tsx`                     | Photos, condition, size, owner, pickup, **carbon saving and points**; Request, then the swap's live status                    | Built                                       |
+| **List (Upload)**  | `src/app/list.tsx`                          | Up to 3 photos, title, description, heading then type, condition, size (clothes only) and pickup, with a live carbon estimate | Built                                       |
+| **Edit listing**   | `src/app/edit/[id].tsx`                     | The owner changes any detail or photo of their listing while it's still available                                             | Built                                       |
+| **Wardrobe**       | `src/app/wardrobe.tsx`                      | My items (your own listings, tap to edit), Scheduled swaps (Upcoming, Requests, History), Messages                            | Built except Messages and Liked             |
+| **Profile**        | `src/app/profile.tsx`                       | Dashboard (**carbon points**, items donated, **kg CO₂e saved**), Reviews, Notifications                                       | Points real; Reviews and Notifications demo |
+| **Side menu**      | `src/components/NavDrawer.tsx`              | Shortcuts, How carbon credits work, Settings, Help & FAQ, About, Sign out                                                     | Built                                       |
+| **Admin**          | —                                           | All transactions with filters, analytics (KPI tiles and charts), and moderation of reported listings                          | Not started                                 |
 
 ### The swap loop
 
@@ -196,7 +197,7 @@ npx expo install --check   # are our packages the versions SDK 58 expects?
 
 ```
 src/
-  app/               Screens and routes (Expo Router): index, browse, list, wardrobe, profile, login,
+  app/               Screens and routes (Expo Router): index, browse, list, wardrobe, profile, login, signup,
                      item/[id], edit/[id], category/[name], settings, help, about, carbon-info, _layout
   api/               Hooks the screens use: useItems, addItem, updateItem, useAuth, useMySwaps, useCarbonSummary…
   backend/           One Backend interface (types.ts) and its implementations:
@@ -205,7 +206,7 @@ src/
     mock.ts            in-memory demo data for tests and offline demos
   components/        Shared UI (TopBar, NavDrawer, ItemCard, ListingForm, SwapCard, CarbonImpact…)
   constants/         Theme, icons per heading and type, Browse tile photos and mock data
-  lib/               Pure, unit-tested rules: carbon.ts (headings, types, estimates), listing.ts (form checks),
+  lib/               Pure, unit-tested rules: carbon.ts (headings, types, estimates), listing.ts and signup.ts (form checks),
                      ledger.ts (credits), swaps.ts (swap steps)
 supabase/functions/  Server-side code for Supabase Edge Functions (holds secret keys; the app must never import it)
   _shared/climatiq.ts  Climatiq client: fetches the clothing factor, handles errors, falls back

@@ -14,6 +14,10 @@ const FAQS = [
     a: 'Clothes, accessories (bags, scarves, hats, belts), electricals (laptops, phones, kitchen appliances, lamps, mini fridges…) and books. Pick the heading first, then the type of item.',
   },
   {
+    q: 'How do I create an account?',
+    a: 'On the login screen, tap “Create an account”. Enter your student email, choose a password of at least 6 characters, type it again to confirm, then tap “Create account”.',
+  },
+  {
     q: 'I forgot my password',
     a: 'On the login screen, type your student email and tap “Forgot password?”. We’ll email you a link to choose a new one. Check your junk folder if it doesn’t arrive.',
   },
