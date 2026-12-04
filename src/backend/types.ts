@@ -80,6 +80,12 @@ export interface AuthService {
   signIn(email: string, password: string): Promise<AppUser>;
   signUp(email: string, password: string): Promise<AppUser>;
   signOut(): Promise<void>;
+  /**
+   * Emails a link the student opens to choose a new password. Resolves the same way whether or
+   * not an account exists for that email, so nobody can use it to find out who has an account.
+   * @throws BackendError if the email is missing or invalid, or the email can't be sent
+   */
+  resetPassword(email: string): Promise<void>;
 }
 
 export interface ItemsRepository {

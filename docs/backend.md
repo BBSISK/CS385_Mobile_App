@@ -126,6 +126,7 @@ Fill in `src/backend/supabase/index.ts`. The comments there list which Supabase 
 | `auth.signIn`         | `signInWithEmailAndPassword`                       | `supabase.auth.signInWithPassword`                                |
 | `auth.signUp`         | `createUserWithEmailAndPassword`                   | `supabase.auth.signUp`                                            |
 | `auth.onAuthChange`   | `onAuthStateChanged`                               | `supabase.auth.onAuthStateChange`                                 |
+| `auth.resetPassword`  | `sendPasswordResetEmail`                           | `supabase.auth.resetPasswordForEmail` + a page to set the new one |
 | `items.subscribe`     | `onSnapshot(query(items, orderBy createdAt desc))` | `select * from items order by created_at desc` + realtime channel |
 | `items.create`        | `addDoc(items, …)`                                 | `insert into items … returning *`                                 |
 | `photos.upload`       | `uploadBytes` + `getDownloadURL`                   | `storage.from('item-photos').upload` + `getPublicUrl`             |

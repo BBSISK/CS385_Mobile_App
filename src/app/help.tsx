@@ -14,6 +14,10 @@ const FAQS = [
     a: 'Clothes, accessories (bags, scarves, hats, belts), electricals (laptops, phones, kitchen appliances, lamps, mini fridges…) and books. Pick the heading first, then the type of item.',
   },
   {
+    q: 'I forgot my password',
+    a: 'On the login screen, type your student email and tap “Forgot password?”. We’ll email you a link to choose a new one. Check your junk folder if it doesn’t arrive.',
+  },
+  {
     q: 'How does a swap work?',
     a: 'Someone requests your item, you agree a time at a campus pick-up point, and you both confirm when the item has been handed over.',
   },

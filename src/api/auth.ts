@@ -35,5 +35,6 @@ export function useAuth() {
     signIn: backend.auth.signIn,
     signUp: backend.auth.signUp,
     signOut: backend.auth.signOut,
+    resetPassword: backend.auth.resetPassword,
   };
 }

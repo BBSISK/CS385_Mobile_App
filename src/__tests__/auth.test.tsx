@@ -31,6 +31,39 @@ describe('signing in and out', () => {
     expect(screen).toHavePathname('/login');
   });
 
+  it('asks for the email before sending a password reset', async () => {
+    await mockBackend.auth.signOut();
+    await renderRouter(APP_DIR, { initialUrl: '/login' });
+
+    await fireEvent.press(screen.getByText('Forgot password?'));
+
+    expect(screen.getByText(/Enter your student email above/)).toBeTruthy();
+  });
+
+  it('sends a password reset link without needing the password', async () => {
+    await mockBackend.auth.signOut();
+    await renderRouter(APP_DIR, { initialUrl: '/login' });
+
+    await fireEvent.changeText(screen.getByLabelText('Student email'), 'a.student@mumail.ie');
+    await fireEvent.press(screen.getByText('Forgot password?'));
+
+    expect(
+      await screen.findByText(/If there’s an account for a.student@mumail.ie, we’ve emailed/),
+    ).toBeTruthy();
+    expect(screen).toHavePathname('/login');
+    expect(mockBackend.auth.currentUser()).toBeNull();
+  });
+
+  it('shows the error when the reset email address is wrong', async () => {
+    await mockBackend.auth.signOut();
+    await renderRouter(APP_DIR, { initialUrl: '/login' });
+
+    await fireEvent.changeText(screen.getByLabelText('Student email'), 'not-an-email');
+    await fireEvent.press(screen.getByText('Forgot password?'));
+
+    expect(await screen.findByText('That email address doesn’t look right.')).toBeTruthy();
+  });
+
   it('logs in and opens Home', async () => {
     await mockBackend.auth.signOut();
     await renderRouter(APP_DIR, { initialUrl: '/login' });

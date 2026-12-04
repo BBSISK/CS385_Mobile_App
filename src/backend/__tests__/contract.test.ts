@@ -43,6 +43,13 @@ describe('backend contract (mock)', () => {
     stop();
   });
 
+  it('accepts a password reset for a valid email and rejects a bad one', async () => {
+    await expect(mockBackend.auth.resetPassword('a@mumail.ie')).resolves.toBeUndefined();
+    await expect(mockBackend.auth.resetPassword('not-an-email')).rejects.toThrow(
+      'That email address doesn’t look right.',
+    );
+  });
+
   it('rejects sign in without a password, with a readable message', async () => {
     await expect(mockBackend.auth.signIn('a@mumail.ie', '')).rejects.toThrow(
       'Enter your email and password.',
@@ -54,6 +61,7 @@ describe('Supabase slot', () => {
   it('explains that it is not built yet instead of crashing', async () => {
     const supabase = createSupabaseBackend();
     await expect(supabase.auth.signIn('a@b.ie', 'pw')).rejects.toThrow(/isn’t built yet/);
+    await expect(supabase.auth.resetPassword('a@b.ie')).rejects.toThrow(/isn’t built yet/);
   });
 });
 

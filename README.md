@@ -35,6 +35,7 @@ Moving to Supabase means writing `src/backend/supabase/index.ts` and setting `EX
 | App shell and navigation (Home, Browse, List, Wardrobe, Profile) | ✅ Done                                                          |
 | Side menu: Settings, Help & FAQ, About, How carbon credits work  | ✅ Done (Settings not saved yet)                                 |
 | Sign up, log in, sign out                                        | ✅ Done (Firebase interim; Supabase to follow)                   |
+| Forgot password (emailed reset link)                             | ✅ Done (CS385-73)                                               |
 | List an item with photos and a live carbon estimate              | ✅ Done; photos upload to cloud storage                          |
 | Live listings on Home and Browse; Wardrobe → My items            | ✅ Done                                                          |
 | Edit your own listing (until it's swapped)                       | ✅ Done (CS385-70)                                               |
@@ -52,7 +53,7 @@ Moving to Supabase means writing `src/backend/supabase/index.ts` and setting `EX
 | Messages                                                         | ⏳ Placeholder                                                   |
 | Maynooth-only sign-up (email domain check and verification)      | ⏳ Planned                                                       |
 | Admin dashboard                                                  | ⏳ Not started                                                   |
-| Tooling: ESLint, Prettier, Husky, Jest (163 tests), CI           | ✅ Done                                                          |
+| Tooling: ESLint, Prettier, Husky, Jest (167 tests), CI           | ✅ Done                                                          |
 
 ---
 
@@ -68,7 +69,7 @@ Moving to Supabase means writing `src/backend/supabase/index.ts` and setting `EX
 
 | Screen            | File                                        | What it does                                                                                                                  | Status                                      |
 | ----------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| **Log in**        | `src/app/login.tsx`                         | Log in or create an account; signed-out students are sent here                                                                | Built                                       |
+| **Log in**        | `src/app/login.tsx`                         | Log in, create an account, or get a password reset email; signed-out students are sent here                                   | Built                                       |
 | **Home**          | `src/app/index.tsx`                         | Search and filter chips (All, Clothes, Accessories, Electrical, Books) over live listings; swapped items are hidden           | Built                                       |
 | **Browse**        | `src/app/browse.tsx`, `category/[name].tsx` | A section per heading with a photo tile for each type (e.g. Laptops, Textbooks), then a searchable list                       | Built                                       |
 | **Item detail**   | `src/app/item/[id].tsx`                     | Photos, condition, size, owner, pickup, **carbon saving and points**; Request, then the swap's live status                    | Built                                       |

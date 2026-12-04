@@ -48,6 +48,7 @@ const {
   getAuth,
   initializeAuth,
   onAuthStateChanged,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
 } = firebaseAuth;
@@ -55,6 +56,7 @@ const {
 /** Firebase error codes → messages a student can act on. */
 const friendlyMessages: Record<string, string> = {
   'auth/invalid-email': 'That email address doesn’t look right.',
+  'auth/missing-email': 'Enter your email address first.',
   'auth/invalid-credential': 'Email or password is wrong.',
   'auth/wrong-password': 'Email or password is wrong.',
   'auth/user-not-found': 'No account with that email. Create one first.',
@@ -134,6 +136,17 @@ export function createFirebaseBackend(): Backend {
         return toAppUser(user)!;
       }),
       signOut: wrap(() => signOut(auth)),
+      resetPassword: wrap(async (email: string) => {
+        try {
+          // Firebase sends its own email with a link to a page where the student picks a new
+          // password, so the app needs no reset screen of its own.
+          await sendPasswordResetEmail(auth, email.trim());
+        } catch (error) {
+          // Don't reveal whether an account exists: treat "no such user" as sent.
+          if ((error as { code?: string }).code === 'auth/user-not-found') return;
+          throw error;
+        }
+      }),
     },
 
     items: {

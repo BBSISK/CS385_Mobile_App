@@ -114,6 +114,12 @@ function createMockBackend(): Backend & { reset(): void } {
       },
       signIn,
       signUp: signIn,
+      // Demo accounts have no passwords, so there's nothing to email; just check the address.
+      async resetPassword(email: string) {
+        if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
+          throw new BackendError('That email address doesn’t look right.');
+        }
+      },
       async signOut() {
         user = null;
         emitAuth();
