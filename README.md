@@ -55,6 +55,20 @@ Moving to Supabase means writing `src/backend/supabase/index.ts` and setting `EX
 | Admin dashboard                                                  | ⏳ Not started                                                   |
 | Tooling: ESLint, Prettier, Husky, Jest (167 tests), CI           | ✅ Done                                                          |
 
+### Still to do (agreed 4 December 2026)
+
+| Jira         | Task                                                                       | Owner        |
+| ------------ | -------------------------------------------------------------------------- | ------------ |
+| **CS385-74** | Message pop-up for both students when the donor accepts a request          | Seán         |
+| **CS385-75** | User icons throughout the interface, visible on login                      | Seán         |
+| **CS385-76** | Another eco level on the Dashboard at 5000 points                          | Aisha        |
+| **CS385-77** | Review colours and styling across the app and implement the changes        | Seán         |
+| **CS385-78** | Admin account with reports on total credits                                | Aisha        |
+| **CS385-79** | After a completed swap, prompt both students to review and rate each other | Seán         |
+| **CS385-80** | Guardrail against circular and duplicate swaps (stop gaming the points)    | Barry        |
+| **CS385-81** | Make "Create an account" obvious on the login screen                       | _Unassigned_ |
+| **CS385-82** | Record the screencast video of the app working                             | _Unassigned_ |
+
 ---
 
 ## Why it fits "A sustainable environment"
