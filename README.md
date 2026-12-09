@@ -10,6 +10,8 @@ Built for **CS385 Mobile Apps Development** (Maynooth University, 2026–27) und
 
 ![CI](https://github.com/BBSISK/CS385_Mobile_App/actions/workflows/ci.yml/badge.svg)
 
+**Marking CS385?** [`BRIEF-COMPLIANCE.md`](BRIEF-COMPLIANCE.md) goes through the project brief requirement by requirement, with how to start the app and sample logins.
+
 ---
 
 ## Backend: Supabase is the target, Firebase is interim
