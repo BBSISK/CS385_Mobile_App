@@ -1,17 +1,15 @@
 /**
- * Climatiq client for the CS385 Student Marketplace (MintedMU).
+ * Climatiq client for MintedMU.
  *
- * SERVER-SIDE ONLY. This file will run inside the `refresh-carbon-factors` Supabase Edge
- * Function, where the Climatiq API key is stored as a secret. The mobile app must never import
- * it, because anything bundled into the app can be extracted, including the key.
+ * SERVER-SIDE ONLY. This runs inside the `clothingFactor` Firebase Cloud Function (see
+ * index.ts), where the Climatiq API key is stored as a Firebase secret. The mobile app must
+ * never import it, because anything bundled into the app can be extracted, including the key.
  *
- * It has no imports and doesn't use Deno or React Native APIs, so the same file runs in Jest
- * (tests) and in the Edge Function (Deno). `fetch` is passed in, so tests can fake every
- * Climatiq response without touching the network.
+ * It has no imports, so the same file runs in the Cloud Function (Node) and in Jest. `fetch`
+ * is passed in, so tests can fake every Climatiq response without touching the network.
  *
  * Flow: ask Climatiq for the emissions of 1 kg of clothing → that number IS the factor in
- * kg CO₂e per kg → if anything goes wrong, fall back to the factor already in the app
- * (src/lib/carbon.ts), so exchanges can always be completed.
+ * kg CO₂e per kg. Every problem comes back as `{ ok: false, reason }`, never as a throw.
  */
 
 /** Climatiq's estimate endpoint. */
@@ -26,7 +24,7 @@ export const CLOTHING_ACTIVITY_ID = 'consumer_goods-type_clothing_primary_materi
  */
 export const DEFAULT_DATA_VERSION = '^33';
 
-/** Give up on Climatiq after this long, so a slow API never blocks the refresh. */
+/** Give up on Climatiq after this long, so a slow API never keeps the app waiting. */
 export const DEFAULT_TIMEOUT_MS = 8000;
 
 /**
@@ -37,7 +35,7 @@ export const PLAUSIBLE_FACTOR_RANGE = { min: 1, max: 100 } as const;
 
 /** Settings for one Climatiq request. */
 export interface ClimatiqConfig {
-  /** Climatiq API key (from the Edge Function's secrets, never from the app). */
+  /** Climatiq API key (from the Cloud Function's secrets, never from the app). */
   apiKey: string | undefined;
   /** The fetch function to use. Defaults to the global fetch; tests pass a fake. */
   fetchFn?: typeof fetch;
@@ -167,38 +165,4 @@ export async function fetchClothingFactor(config: ClimatiqConfig): Promise<Clima
   } finally {
     clearTimeout(timer);
   }
-}
-
-/** One row for the `carbon_factors` table (see docs/carbon-data-spec.md). */
-export interface CarbonFactorRow {
-  subcategory: string;
-  weight_kg: number;
-  kg_co2e_per_kg: number;
-  source: 'Climatiq' | 'fallback';
-  climatiq_activity_id: string | null;
-}
-
-/**
- * Builds the `carbon_factors` rows from a Climatiq result, falling back to the app's
- * built-in factor when Climatiq failed. The Edge Function upserts these rows.
- * @param weights - typical weight in kg for each sub-category (CARBON_FACTORS in src/lib/carbon.ts)
- * @param result - what {@link fetchClothingFactor} returned
- * @param fallbackFactor - the factor to use if Climatiq failed (CLOTHING_KG_CO2E_PER_KG)
- * @returns one row per sub-category, all using the same factor and source
- */
-export function buildFactorRows(
-  weights: Record<string, number>,
-  result: ClimatiqFactorResult,
-  fallbackFactor: number,
-): CarbonFactorRow[] {
-  const fromClimatiq = result.ok;
-  const factor = result.ok ? result.kgCo2ePerKg : fallbackFactor;
-
-  return Object.entries(weights).map(([subcategory, weightKg]) => ({
-    subcategory,
-    weight_kg: weightKg,
-    kg_co2e_per_kg: factor,
-    source: fromClimatiq ? 'Climatiq' : 'fallback',
-    climatiq_activity_id: fromClimatiq ? CLOTHING_ACTIVITY_ID : null,
-  }));
 }

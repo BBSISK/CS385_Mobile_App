@@ -25,7 +25,6 @@ These Firebase values are not secret (they're inside every copy of the app); wha
 
 - Every merge to `main` redeploys the site automatically.
 - Changing a setting in Render (Environment tab) needs **Manual Deploy → Clear build cache & deploy**, because `EXPO_PUBLIC_*` values are built into the site.
-- When the Supabase backend is ready, set `EXPO_PUBLIC_BACKEND=supabase` and add its settings.
 
 ## If something goes wrong
 

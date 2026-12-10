@@ -1,14 +1,11 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import {
-  buildFactorRows,
   CLIMATIQ_ESTIMATE_URL,
   CLOTHING_ACTIVITY_ID,
-  ClimatiqFactorResult,
   failureForStatus,
   fetchClothingFactor,
   parseEstimate,
 } from '../climatiq';
-import { CARBON_FACTORS, CLOTHING_KG_CO2E_PER_KG } from '../../../../src/lib/carbon';
 // Example response built from Climatiq's documented format. Replace it with a real recorded
 // response once the team has an API key (see docs/carbon-credits.md).
 import fixture from './__fixtures__/climatiq-estimate-clothing.json';
@@ -29,10 +26,6 @@ const hangingFetch = ((_url: string, init?: RequestInit) =>
       reject(error);
     });
   })) as unknown as typeof fetch;
-
-const weights = Object.fromEntries(
-  Object.entries(CARBON_FACTORS).map(([subcategory, f]) => [subcategory, f.weightKg]),
-);
 
 describe('fetchClothingFactor', () => {
   it('returns the factor and metadata from a successful response', async () => {
@@ -140,43 +133,5 @@ describe('parseEstimate', () => {
 describe('failureForStatus', () => {
   it('treats unknown 4xx codes as a bad request', () => {
     expect(failureForStatus(404)).toBe('bad_request');
-  });
-});
-
-describe('buildFactorRows', () => {
-  it('uses the Climatiq factor and records the activity ID when Climatiq succeeded', () => {
-    const result: ClimatiqFactorResult = parseEstimate({ ...fixture, co2e: 25 });
-    const rows = buildFactorRows(weights, result, CLOTHING_KG_CO2E_PER_KG);
-
-    expect(rows).toHaveLength(Object.keys(CARBON_FACTORS).length);
-    rows.forEach((row) => {
-      expect(row.kg_co2e_per_kg).toBe(25);
-      expect(row.source).toBe('Climatiq');
-      expect(row.climatiq_activity_id).toBe(CLOTHING_ACTIVITY_ID);
-    });
-  });
-
-  it('falls back to the app’s built-in factor when Climatiq failed', () => {
-    const rows = buildFactorRows(
-      weights,
-      { ok: false, reason: 'timeout' },
-      CLOTHING_KG_CO2E_PER_KG,
-    );
-
-    rows.forEach((row) => {
-      expect(row.kg_co2e_per_kg).toBe(CLOTHING_KG_CO2E_PER_KG);
-      expect(row.source).toBe('fallback');
-      expect(row.climatiq_activity_id).toBeNull();
-    });
-  });
-
-  it('keeps each sub-category’s weight', () => {
-    const rows = buildFactorRows(
-      weights,
-      { ok: false, reason: 'network' },
-      CLOTHING_KG_CO2E_PER_KG,
-    );
-    const outerwear = rows.find((r) => r.subcategory === 'Outerwear');
-    expect(outerwear?.weight_kg).toBe(CARBON_FACTORS.Outerwear.weightKg);
   });
 });

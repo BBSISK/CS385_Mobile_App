@@ -1,16 +1,15 @@
-# Backend: Supabase is the target, Firebase is interim
+# Backend: Firebase
 
-**Supabase is MintedMU's intended backend.** Firebase is an interim backend so the team can build and demo real features while the Supabase project is set up. The app is built so moving to Supabase changes one folder and one setting.
+MintedMU runs on **Firebase** (Auth, Cloud Firestore and Cloud Storage). The team decided on 10 December 2026 to keep Firebase as the only backend and drop the earlier Supabase plan.
 
 One setting picks the backend:
 
-| `EXPO_PUBLIC_BACKEND` | What runs                                                       | Use it for                                    |
-| --------------------- | --------------------------------------------------------------- | --------------------------------------------- |
-| `supabase`            | **The intended backend.** Slot in place, to be built (CS385-66) | The final app                                 |
-| `firebase`            | Firebase Auth + Firestore + Storage                             | Interim: development and demos until Supabase |
-| _(not set)_ or `mock` | In-memory demo data, signed in as `username123`                 | Tests, quick UI work, demos with no internet  |
+| `EXPO_PUBLIC_BACKEND` | What runs                                       | Use it for                                   |
+| --------------------- | ----------------------------------------------- | -------------------------------------------- |
+| `firebase`            | Firebase Auth + Firestore + Storage             | The app, and the live web version            |
+| _(not set)_ or `mock` | In-memory demo data, signed in as `username123` | Tests, quick UI work, demos with no internet |
 
-## How it's built so we can switch
+## How it's built
 
 ```
 screens (src/app)            only call hooks: useItems, addItem, useAuth, useCarbonSummary
@@ -20,21 +19,20 @@ hooks (src/api)              backend-neutral; the ledger maths lives in src/lib/
 Backend interface            src/backend/types.ts: auth, items, photos, exchanges
    │
    ├── src/backend/mock.ts
-   ├── src/backend/firebase/   the only code that imports the Firebase SDK
-   └── src/backend/supabase/   to be written
+   └── src/backend/firebase/   the only code that imports the Firebase SDK
 ```
 
-Rules that keep the switch cheap:
+Rules that keep the screens independent of Firebase (so the tests can run on the mock):
 
 1. **Screens never import a backend.** If a screen needs new data, add a method to `Backend` in `types.ts`, then implement it in each backend.
-2. **Backends return app types** (`Item`, `AppUser`, `CompletedExchange`), never Firestore documents or Supabase rows. Convert field names inside the backend.
-3. **Reads are subscriptions.** Each `subscribe` sends the current data straight away and again on every change. Firestore's `onSnapshot` does this; Supabase can use a query plus a realtime channel.
+2. **Backends return app types** (`Item`, `AppUser`, `CompletedExchange`), never Firestore documents. Convert field names inside the backend.
+3. **Reads are subscriptions.** Each `subscribe` sends the current data straight away and again on every change. Firestore's `onSnapshot` does this.
 4. **Errors are `BackendError`s** with a message a student can read. Each backend maps its own error codes (see `friendlyMessages` in `firebase/index.ts`).
 5. **Points are worked out in one place.** Backends only store completed exchanges; `src/lib/ledger.ts` decides who earns what. The numbers are identical on every backend.
 
 `src/backend/__tests__/contract.test.ts` checks these rules against the mock. A new backend should pass the same checks.
 
-## Setting up the interim Firebase backend (about 15 minutes)
+## Setting up the Firebase backend (about 15 minutes)
 
 Auth and Firestore are free on the Spark plan. No card is needed.
 
@@ -66,6 +64,32 @@ Each teammate needs the same `.env.local`. Share it privately, not through git: 
 Cloud Storage for Firebase only works on the pay-as-you-go **Blaze** plan. It has a free allowance, but Google asks for a card. Without it, items can still be listed without photos; the app refuses a listing with photos (with a clear message) rather than saving a photo address that only works on the phone that took it. It also does this if `EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET` is missing or empty, so check `.env.local` and Render have it set exactly once.
 
 To turn photos on: upgrade to Blaze (set a budget alert of €1) → **Build → Storage → Get started** → paste `storage.rules` into the **Rules** tab → **Publish** → copy the bucket name (e.g. `mintedmu.firebasestorage.app`) into `EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET` → restart Expo with `-c`.
+
+### The Climatiq Cloud Function (live carbon factor)
+
+The "How carbon credits work" screen has a **Live check** card. The app calls our callable Cloud Function `clothingFactor` (`functions/src/index.ts`), which calls the Climatiq API with our secret key and returns the current UK government clothing factor. The key is a Firebase secret, so it is never inside the app.
+
+```
+App (LiveFactorCard) → useLiveClothingFactor() → backend.carbonFactors.clothing()
+   → httpsCallable('clothingFactor', region europe-west1)
+      → Cloud Function: signed in? → cached answer < 24 h old? → else ask Climatiq → save in carbonFactors/clothing
+```
+
+- **Only signed-in students** can call it, and Climatiq is asked **at most once a day** (the answer is cached in Firestore), so we stay far inside Climatiq's free plan.
+- **If Climatiq fails**, the function returns its last good answer, or the app's built-in 22.31 if it has never had one. The card shows an error and a Retry button only if the function itself can't be reached.
+- **Points never use the live number.** They use the fixed factors in `src/lib/carbon.ts`, so nobody's points change after a swap. The card says whether Climatiq's figure still matches ours.
+- In demo mode (no Firebase) the card shows the built-in figure.
+
+**Setting it up (once, about 10 minutes):**
+
+1. The project must be on the **Blaze** plan (Cloud Functions need it, as photos do). Set a budget alert (for example €1). Normal use stays inside the free allowance.
+2. Make a free Climatiq account at https://www.climatiq.io and create an API key.
+3. Install the Firebase CLI and log in: `npm install -g firebase-tools`, then `firebase login`, then `firebase use <your-project-id>`.
+4. Store the key as a secret: `firebase functions:secrets:set CLIMATIQ_API_KEY` (paste the key when asked).
+5. Deploy: `npm ci --prefix functions`, then `firebase deploy --only functions,firestore:rules`.
+6. Open ☰ → How carbon credits work in the app. The card should say "From the Climatiq API".
+
+If the card says "isn't set up yet", the function hasn't been deployed to `europe-west1`. To see what Climatiq answered: `firebase functions:log`.
 
 ### Demo data (seed script)
 
@@ -112,25 +136,8 @@ Both people's Profile and side menu update straight away.
 
 ### Firestore layout
 
-| Collection            | Document fields                                                                                        |
-| --------------------- | ------------------------------------------------------------------------------------------------------ |
-| `items/{auto id}`     | every `Item` field except `id` and `uploaded`, plus `ownerId` (Auth uid) and `createdAt` (server time) |
-| `exchanges/{auto id}` | `CompletedExchange` fields (see `src/lib/ledger.ts`)                                                   |
-
-## Building the Supabase backend (the target)
-
-Fill in `src/backend/supabase/index.ts`. The comments there list which Supabase call matches each method. Then set `EXPO_PUBLIC_BACKEND=supabase`. Nothing in `src/app` or `src/api` changes.
-
-| Backend method        | Firebase                                           | Supabase                                                          |
-| --------------------- | -------------------------------------------------- | ----------------------------------------------------------------- |
-| `auth.signIn`         | `signInWithEmailAndPassword`                       | `supabase.auth.signInWithPassword`                                |
-| `auth.signUp`         | `createUserWithEmailAndPassword`                   | `supabase.auth.signUp`                                            |
-| `auth.onAuthChange`   | `onAuthStateChanged`                               | `supabase.auth.onAuthStateChange`                                 |
-| `auth.resetPassword`  | `sendPasswordResetEmail`                           | `supabase.auth.resetPasswordForEmail` + a page to set the new one |
-| `items.subscribe`     | `onSnapshot(query(items, orderBy createdAt desc))` | `select * from items order by created_at desc` + realtime channel |
-| `items.create`        | `addDoc(items, …)`                                 | `insert into items … returning *`                                 |
-| `photos.upload`       | `uploadBytes` + `getDownloadURL`                   | `storage.from('item-photos').upload` + `getPublicUrl`             |
-| `exchanges.subscribe` | `onSnapshot(exchanges)`                            | `select * from exchanges` + realtime channel                      |
-| Security              | `firestore.rules`                                  | Row Level Security policies with the same meaning                 |
-
-Moving existing data is a one-off export from Firestore and import into Postgres. Users have to reset their passwords, because Firebase password hashes don't carry over without extra work.
+| Collection               | Document fields                                                                                        |
+| ------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `items/{auto id}`        | every `Item` field except `id` and `uploaded`, plus `ownerId` (Auth uid) and `createdAt` (server time) |
+| `exchanges/{auto id}`    | `CompletedExchange` fields (see `src/lib/ledger.ts`)                                                   |
+| `carbonFactors/clothing` | Climatiq's last answer, cached by the Cloud Function (the app can't read or write it)                  |

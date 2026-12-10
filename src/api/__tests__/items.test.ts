@@ -70,7 +70,6 @@ describe('photo safeguard', () => {
       expect(() => checkPhotosAreShared([online, local], 'firebase')).toThrow(
         'other students wouldn’t see it',
       );
-      expect(() => checkPhotosAreShared([local], 'supabase')).toThrow();
     }
   });
 

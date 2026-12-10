@@ -11,7 +11,7 @@ kg CO₂e saved = typical item weight (kg) × clothing emission factor (kg CO₂
 points        = round(kg CO₂e saved × 10)
 ```
 
-Both the giver and the receiver earn the points. Campus totals count each exchange's CO₂e once (see `docs/carbon-data-spec.md`).
+Both the giver and the receiver earn the points. Campus totals count each exchange's CO₂e once.
 
 ## 1. Clothing emission factor: 22.31 kg CO₂e per kg
 
@@ -101,7 +101,7 @@ Items are listed under four headings: Clothes, Accessories, Electrical and Books
 
 ## Checking the factor with the Climatiq API
 
-Create a free Climatiq account, then keep the API key out of the repo (it will live in a Supabase secret later). Ask for the emissions of 1 kg of clothing:
+The app does this check itself, through our `clothingFactor` Cloud Function (see `docs/backend.md`), and shows the result under ☰ → How carbon credits work. To check by hand: create a free Climatiq account, keep the API key out of the repo (never commit it), and ask for the emissions of 1 kg of clothing:
 
 ```bash
 curl --request POST \

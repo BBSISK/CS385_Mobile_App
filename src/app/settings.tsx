@@ -5,7 +5,7 @@ import { ScrollView, View } from 'react-native';
 import { List, RadioButton, Switch, Text, useTheme } from 'react-native-paper';
 import TopBar from '../components/TopBar';
 
-/** Campus spots used in the mock listings. Will come from Supabase later. */
+/** Campus spots used in the mock listings. Will come from Firestore later. */
 const PICKUP_POINTS = [
   'Library entrance',
   'Students’ Union',
@@ -17,7 +17,7 @@ const PICKUP_POINTS = [
 
 /**
  * Placeholder settings. Values are kept in screen state only, so they reset when the app
- * restarts. They'll be saved to the user's profile once Supabase accounts are live.
+ * restarts. They'll be saved to the user's profile once they are stored in Firestore.
  */
 export default function Settings() {
   const router = useRouter();

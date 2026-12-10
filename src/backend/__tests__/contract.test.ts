@@ -1,10 +1,9 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { mockBackend } from '../mock';
-import { createSupabaseBackend } from '../supabase';
 import { formatUploaded, Item, usernameFromEmail } from '../types';
 
 // The rules every backend must follow (see src/backend/types.ts), checked on the mock.
-// A Firebase or Supabase version should pass the same checks against a test project.
+// The Firebase backend should pass the same checks against a test project.
 describe('backend contract (mock)', () => {
   it('sends the current items straight away when subscribing', () => {
     const onItems = jest.fn();
@@ -54,14 +53,6 @@ describe('backend contract (mock)', () => {
     await expect(mockBackend.auth.signIn('a@mumail.ie', '')).rejects.toThrow(
       'Enter your email and password.',
     );
-  });
-});
-
-describe('Supabase slot', () => {
-  it('explains that it is not built yet instead of crashing', async () => {
-    const supabase = createSupabaseBackend();
-    await expect(supabase.auth.signIn('a@b.ie', 'pw')).rejects.toThrow(/isn’t built yet/);
-    await expect(supabase.auth.resetPassword('a@b.ie')).rejects.toThrow(/isn’t built yet/);
   });
 });
 

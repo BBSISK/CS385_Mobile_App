@@ -8,6 +8,7 @@ import { items as mockItems, user as mockUser } from '../constants/mockData';
 import { completedExchanges } from '../constants/mockExchanges';
 import type { CompletedExchange } from '../lib/ledger';
 import { confirmHandOver, exchangeFor, Swap, SwapError } from '../lib/swaps';
+import { CLOTHING_KG_CO2E_PER_KG } from '../lib/carbon';
 import { AppUser, Backend, BackendError, Item, NewItem, usernameFromEmail } from './types';
 
 /** The demo student. Signing in with any email and password signs in as them... */
@@ -152,6 +153,21 @@ function createMockBackend(): Backend & { reset(): void } {
         exchangeListeners.add(onExchanges);
         onExchanges(exchanges);
         return () => exchangeListeners.delete(onExchanges);
+      },
+    },
+
+    /** The demo has no Cloud Function, so it answers with the app's built-in factor. */
+    carbonFactors: {
+      async clothing() {
+        return {
+          kgCo2ePerKg: CLOTHING_KG_CO2E_PER_KG,
+          provider: 'built-in',
+          factorId: null,
+          source: 'BEIS/DESNZ 2026 (built into the app)',
+          year: null,
+          fetchedAt: null,
+          cached: false,
+        };
       },
     },
 

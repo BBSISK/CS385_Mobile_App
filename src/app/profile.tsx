@@ -22,7 +22,7 @@ export default function Profile() {
   const section =
     params.section && sections.includes(params.section) ? params.section : 'Dashboard';
   const setSection = (next: string) => router.setParams({ section: next });
-  // Carbon totals come from the data layer (mock ledger now, Supabase later).
+  // Carbon totals come from the data layer (mock ledger or Firebase).
   const { user: me } = useAuth();
   const { data: carbon } = useCarbonSummary(me?.id ?? '');
 

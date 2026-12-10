@@ -27,6 +27,7 @@ import {
   updateDoc,
   where,
 } from 'firebase/firestore';
+import { getFunctions, httpsCallable } from 'firebase/functions';
 import { getDownloadURL, getStorage, ref, uploadBytes } from 'firebase/storage';
 import { Platform } from 'react-native';
 import type { CompletedExchange } from '../../lib/ledger';
@@ -38,6 +39,7 @@ import {
   formatUploaded,
   Item,
   ItemChanges,
+  LiveCarbonFactor,
   NewItem,
   usernameFromEmail,
 } from '../types';
@@ -53,6 +55,12 @@ const {
   signOut,
 } = firebaseAuth;
 
+/**
+ * Region of our Cloud Functions. Must match REGION in functions/src/index.ts, or the app
+ * won't find the function.
+ */
+export const FUNCTIONS_REGION = 'europe-west1';
+
 /** Firebase error codes → messages a student can act on. */
 const friendlyMessages: Record<string, string> = {
   'auth/invalid-email': 'That email address doesn’t look right.',
@@ -66,6 +74,10 @@ const friendlyMessages: Record<string, string> = {
   'auth/too-many-requests': 'Too many attempts. Wait a minute and try again.',
   'permission-denied': 'You don’t have permission to do that. Are you signed in?',
   unavailable: 'Can’t reach the server. Check your internet and try again.',
+  'functions/unauthenticated': 'Log in to see the live carbon factor.',
+  'functions/not-found': 'The live carbon factor isn’t set up yet (Cloud Function not deployed).',
+  'functions/unavailable': 'Can’t reach the server. Check your internet and try again.',
+  'functions/internal': 'The live carbon factor isn’t available right now.',
 };
 
 function toBackendError(error: unknown): BackendError {
@@ -110,6 +122,11 @@ export function createFirebaseBackend(): Backend {
   const db = getFirestore(app);
   // Storage needs the Blaze plan. Without a bucket, listings with photos are refused (see below).
   const storage = config.storageBucket ? getStorage(app) : null;
+  // Calls our `clothingFactor` Cloud Function, which calls Climatiq with the secret key.
+  const clothingFactor = httpsCallable<void, LiveCarbonFactor>(
+    getFunctions(app, FUNCTIONS_REGION),
+    'clothingFactor',
+  );
 
   const wrap =
     <A extends unknown[], R>(fn: (...args: A) => Promise<R>) =>
@@ -205,6 +222,10 @@ export function createFirebaseBackend(): Backend {
         await uploadBytes(fileRef, blob, { contentType: blob.type || 'image/jpeg' });
         return getDownloadURL(fileRef);
       }),
+    },
+
+    carbonFactors: {
+      clothing: wrap(async () => (await clothingFactor()).data),
     },
 
     swaps: {

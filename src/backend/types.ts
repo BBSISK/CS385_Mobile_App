@@ -1,14 +1,13 @@
 // src/backend/types.ts
 /**
- * The contract every backend (mock, Firebase, Supabase) must follow.
+ * The contract every backend (mock and Firebase) must follow.
  *
  * Screens never import a backend directly. They use the hooks in src/api, which talk only to
- * these interfaces. To move from Firebase to Supabase, write src/backend/supabase/index.ts so
- * it implements `Backend`, then set EXPO_PUBLIC_BACKEND=supabase. No screen changes.
+ * these interfaces, so the tests and offline demos can run on the mock with no screen changes.
  *
  * Rules every implementation must keep:
  * - Reads are subscriptions: call the callback straight away with the current data, then again
- *   whenever it changes (Firestore onSnapshot, Supabase realtime, or polling all fit).
+ *   whenever it changes (Firestore onSnapshot on Firebase).
  * - Return plain app objects (`Item`, `CompletedExchange`, `AppUser`), never SDK types.
  * - Throw `BackendError` with a message a student can read when something fails.
  */
@@ -135,13 +134,40 @@ export interface SwapsRepository {
   confirm(swapId: string, userId: string): Promise<Swap>;
 }
 
+/**
+ * The clothing emission factor as reported by the Climatiq API, via our Cloud Function
+ * (functions/src/clothingFactor.ts sends the same shape).
+ */
+export interface LiveCarbonFactor {
+  /** kg CO₂e per kg of clothing. */
+  kgCo2ePerKg: number;
+  /** "Climatiq" when the number came from the API, "built-in" when it is the app's own. */
+  provider: 'Climatiq' | 'built-in';
+  /** Climatiq's factor ID, or null for the built-in value. */
+  factorId: string | null;
+  /** Original publisher of the factor, e.g. "BEIS", if known. */
+  source: string | null;
+  /** Year of the factor, if known. */
+  year: number | null;
+  /** When Climatiq was asked (ISO time), or null for the built-in value. */
+  fetchedAt: string | null;
+  /** True when the function reused its cached answer instead of asking Climatiq again. */
+  cached: boolean;
+}
+
+export interface CarbonFactorService {
+  /** Asks for the current clothing factor. Rejects with a BackendError if it can't. */
+  clothing(): Promise<LiveCarbonFactor>;
+}
+
 export interface Backend {
-  name: 'mock' | 'firebase' | 'supabase';
+  name: 'mock' | 'firebase';
   auth: AuthService;
   items: ItemsRepository;
   photos: PhotoStorage;
   exchanges: ExchangesRepository;
   swaps: SwapsRepository;
+  carbonFactors: CarbonFactorService;
 }
 
 /** An error with a message that's fine to show on screen. */
