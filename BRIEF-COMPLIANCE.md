@@ -58,7 +58,7 @@ The brief lists the kinds of things that count as a functionality. MintedMU deli
 | **A selection of user interface elements**                   | Search bars, text inputs with validation messages, buttons, chips, radio buttons, pop-up menus, a switch, cards, avatars, a snackbar, top tabs, a bottom tab bar, a side drawer and a photo picker (up to 3 photos per listing).                                                                                                                                                                                            | `src/components/ListingForm.tsx`, `src/components/PhotoPicker.tsx`, `src/components/NavDrawer.tsx`, `src/app/settings.tsx`, `src/app/_layout.tsx`             |
 | **Read from an external JSON source** (partly, see the note) | Our demo students, listings and swaps are kept in a JSON file that a seed script loads into Firestore, so the app then reads them like any other data.                                                                                                                                                                                                                                                                      | `scripts/seed/seed-data.json`, `scripts/seed/seed-firebase.mjs`                                                                                               |
 
-**A note on the last row:** the running app does not fetch an external JSON file itself. The seed JSON is loaded into Firestore by a script, not by the app. We count the first five rows as our functionalities; the last row is supporting work.
+**A note on the last row:** the running app does not fetch an external JSON file itself. The seed JSON is loaded into Firestore by a script, not by the app. We count the first five rows as our functionalities; the last row is supporting work. The app's live call to an outside service is the Climatiq API in the second row: the Cloud Function is deployed (Firebase project `mintedmu`, region europe-west1) and the live check works on the web version.
 
 ### Project-specific functionality: carbon credits
 
@@ -83,7 +83,7 @@ The swap rules (who may do what, and when) are pure functions in `src/lib/swaps.
 
 **Evidence that it works**, as of this note:
 
-- `npm test`: **184 tests in 21 suites, all passing**, including a full two-person swap from request to points (`src/__tests__/swapFlow.test.tsx`).
+- `npm test`: **186 tests in 21 suites, all passing**, including a full two-person swap from request to points (`src/__tests__/swapFlow.test.tsx`).
 - `npm run typecheck` (TypeScript strict mode) and `npm run lint` (ESLint): both pass with no errors.
 - GitHub Actions runs all of the above on every pull request (`.github/workflows/ci.yml`).
 
@@ -91,7 +91,19 @@ The swap rules (who may do what, and when) are pure functions in `src/lib/swaps.
 
 ## 4. Screencast video (5%)
 
-Our 3 to 5 minute screencast, with commentary, demonstrates the swap loop above from sign-up to carbon points. It is uploaded separately to Moodle, under 100 MB.
+Our screencast runs about 4 minutes 20 seconds and follows one swap from sign-up to carbon points, with commentary. It shows two students side by side: Aoife (giving an item) and Cian (receiving it). It is uploaded separately to Moodle, under 100 MB.
+
+| Time | Scene                       | Functionality shown                               |
+| ---- | --------------------------- | ------------------------------------------------- |
+| 0:00 | Overview                    | The app and its theme                             |
+| 0:20 | Sign up and log in          | Firebase Authentication API; form checks          |
+| 0:45 | Search and filter           | Read from Cloud Firestore; sorting and filtering  |
+| 1:15 | Browse and item detail      | UI elements; carbon calculation                   |
+| 1:40 | Request and accept          | Live database updates; screens change by role     |
+| 2:05 | Hand-over and carbon points | How the functionalities blend together            |
+| 2:35 | List an item                | Conditional form; carbon estimate; database write |
+| 3:15 | How carbon credits work     | Climatiq API through our Firebase Cloud Function  |
+| 3:50 | About and wrap-up           | Campus impact totals                              |
 
 <!-- If the video is too large for Moodle, put the Microsoft Stream or OneDrive link here and in a text file in the ZIP. -->
 
