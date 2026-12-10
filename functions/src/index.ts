@@ -19,6 +19,7 @@ import { ClothingFactorAnswer, FactorCache, getClothingFactor } from './clothing
 initializeApp();
 
 /** Set with `firebase functions:secrets:set CLIMATIQ_API_KEY`. */
+// trim() below: a key pasted with a trailing space or newline would be rejected with a 401.
 const climatiqKey = defineSecret('CLIMATIQ_API_KEY');
 
 /**
@@ -48,7 +49,7 @@ export const clothingFactor = onCall(
     }
     return getClothingFactor(
       firestoreCache,
-      () => fetchClothingFactor({ apiKey: climatiqKey.value() }),
+      () => fetchClothingFactor({ apiKey: climatiqKey.value().trim() }),
       Date.now(),
       (message, details) => logger.warn(message, details),
     );
