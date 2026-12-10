@@ -29,44 +29,46 @@ The carbon and swap rules stay in shared tested code (`src/lib`), and `src/backe
 
 ---
 
-## Current status (4 December 2026, Sprint 7)
+## Current status (10 December 2026, Sprint 8)
 
-| Area                                                             | Status                                                     |
-| ---------------------------------------------------------------- | ---------------------------------------------------------- |
-| App shell and navigation (Home, Browse, List, Wardrobe, Profile) | ✅ Done                                                    |
-| Side menu: Settings, Help & FAQ, About, How carbon credits work  | ✅ Done (Settings not saved yet)                           |
-| Sign up, log in, sign out                                        | ✅ Done (Firebase)                                         |
-| Forgot password (emailed reset link)                             | ✅ Done (CS385-73)                                         |
-| Separate Create account screen (email, password, confirm)        | ✅ Done (CS385-81)                                         |
-| List an item with photos and a live carbon estimate              | ✅ Done; photos upload to cloud storage                    |
-| Live listings on Home and Browse; Wardrobe → My items            | ✅ Done                                                    |
-| Edit your own listing (until it's swapped)                       | ✅ Done (CS385-70)                                         |
-| Four headings: Clothes, Accessories, Electrical, Books           | ✅ Done (CS385-71), with official carbon factors for each  |
-| Stock photo for every item type on Browse                        | ✅ Done (CS385-72), credits in `docs/image-credits.md`     |
-| Web version on Render                                            | ✅ Live (CS385-69): https://mintedmu.onrender.com          |
-| **Swap flow**: request → accept → both confirm → points          | ✅ Done (CS385-68), enforced by server-side security rules |
-| Carbon calculator and credit ledger rules                        | ✅ Done as tested pure functions (`src/lib`)               |
-| Live clothing factor from the Climatiq API (Cloud Function)      | ✅ Built and tested; deploy steps in `docs/backend.md`     |
-| Profile carbon totals from completed swaps                       | ✅ Done                                                    |
-| Demo data seed script                                            | ✅ Done (`npm run seed`)                                   |
-| Notifications, Likes, Reviews                                    | ⏳ Still demo data                                         |
-| Messages                                                         | ⏳ Placeholder                                             |
-| Maynooth-only sign-up (email domain check and verification)      | ⏳ Planned                                                 |
-| Admin dashboard                                                  | ⏳ Not started                                             |
-| Tooling: ESLint, Prettier, Husky, Jest (184 tests), CI           | ✅ Done                                                    |
+| Area                                                             | Status                                                      |
+| ---------------------------------------------------------------- | ----------------------------------------------------------- |
+| App shell and navigation (Home, Browse, List, Wardrobe, Profile) | ✅ Done                                                     |
+| Side menu: Settings, Help & FAQ, About, How carbon credits work  | ✅ Done (Settings not saved yet)                            |
+| Sign up, log in, sign out                                        | ✅ Done (Firebase)                                          |
+| Forgot password (emailed reset link)                             | ✅ Done (CS385-73)                                          |
+| Separate Create account screen (email, password, confirm)        | ✅ Done (CS385-81)                                          |
+| List an item with photos and a live carbon estimate              | ✅ Done; photos upload to cloud storage                     |
+| Live listings on Home and Browse; Wardrobe → My items            | ✅ Done                                                     |
+| Edit your own listing (until it's swapped)                       | ✅ Done (CS385-70)                                          |
+| Four headings: Clothes, Accessories, Electrical, Books           | ✅ Done (CS385-71), with official carbon factors for each   |
+| Stock photo for every item type on Browse                        | ✅ Done (CS385-72), credits in `docs/image-credits.md`      |
+| Web version on Render                                            | ✅ Live (CS385-69): https://mintedmu.onrender.com           |
+| **Swap flow**: request → accept → both confirm → points          | ✅ Done (CS385-68), enforced by server-side security rules  |
+| Carbon calculator and credit ledger rules                        | ✅ Done as tested pure functions (`src/lib`)                |
+| Live clothing factor from the Climatiq API (Cloud Function)      | ✅ Deployed and live: Live check on How carbon credits work |
+| Profile carbon totals from completed swaps                       | ✅ Done                                                     |
+| Demo data seed script                                            | ✅ Done (`npm run seed`)                                    |
+| Notifications, Likes, Reviews                                    | ⏳ Still demo data                                          |
+| Messages                                                         | ⏳ Placeholder                                              |
+| Maynooth-only sign-up (email domain check and verification)      | ⏳ Planned                                                  |
+| Admin dashboard                                                  | ⏳ Not started                                              |
+| Tooling: ESLint, Prettier, Husky, Jest (186 tests), CI           | ✅ Done                                                     |
+| Brief compliance note for the lecturer (`BRIEF-COMPLIANCE.md`)   | ✅ Done                                                     |
+| Screencast video                                                 | ⏳ Recorded; commentary being added                         |
 
 ### Still to do (agreed 4 December 2026)
 
-| Jira         | Task                                                                       | Owner        |
-| ------------ | -------------------------------------------------------------------------- | ------------ |
-| **CS385-74** | Message pop-up for both students when the donor accepts a request          | Seán         |
-| **CS385-75** | User icons throughout the interface, visible on login                      | Seán         |
-| **CS385-76** | Another eco level on the Dashboard at 5000 points                          | Aisha        |
-| **CS385-77** | Review colours and styling across the app and implement the changes        | Seán         |
-| **CS385-78** | Admin account with reports on total credits                                | Aisha        |
-| **CS385-79** | After a completed swap, prompt both students to review and rate each other | Seán         |
-| **CS385-80** | Guardrail against circular and duplicate swaps (stop gaming the points)    | Barry        |
-| **CS385-82** | Record the screencast video of the app working                             | _Unassigned_ |
+| Jira         | Task                                                                       | Owner |
+| ------------ | -------------------------------------------------------------------------- | ----- |
+| **CS385-74** | Message pop-up for both students when the donor accepts a request          | Seán  |
+| **CS385-75** | User icons throughout the interface, visible on login                      | Seán  |
+| **CS385-76** | Another eco level on the Dashboard at 5000 points                          | Aisha |
+| **CS385-77** | Review colours and styling across the app and implement the changes        | Seán  |
+| **CS385-78** | Admin account with reports on total credits                                | Aisha |
+| **CS385-79** | After a completed swap, prompt both students to review and rate each other | Seán  |
+| **CS385-80** | Guardrail against circular and duplicate swaps (stop gaming the points)    | Barry |
+| **CS385-82** | Record the screencast video of the app working (recorded; commentary next) | Barry |
 
 ---
 
@@ -321,7 +323,7 @@ A ticket is **Done** when:
 | 6 – Account       | 23–29 Nov      | Account status screen; seed data; analytics queries                                     |
 | 7 – Admin         | 30 Nov – 6 Dec | Transactions, analytics charts, moderation; **feature-complete**                        |
 | 8 – Test & polish | 7–13 Dec       | Feature freeze; end-to-end test; accessibility; commenting pass                         |
-| 9 – Submit        | 14–18 Dec      | Screencast recorded; code and video submitted                                           |
+| 9 – Submit        | 14–22 Dec      | Screencast recorded; code and video submitted                                           |
 
 ---
 
@@ -329,7 +331,7 @@ A ticket is **Done** when:
 
 - [ ] All source code, **commented properly**
 - [ ] A short **screencast video** of the app working (a working demo)
-- [ ] Submitted before the deadline: **12:00 noon (Maynooth time)**. We are planning to **Friday 18 December 2026** until the lecturer confirms the exact date.
+- [ ] Submitted before the deadline: **Tuesday 22 December 2026, 12:00 noon (Maynooth time)**, as set in the Lecture 21 brief. See `BRIEF-COMPLIANCE.md` for how we meet each part of the brief.
 
 Individual engagement is assessed in the **6 project labs**. Each member's work should be traceable through their Jira tickets, commits, PRs and code reviews (see `docs/contributions.md`).
 
