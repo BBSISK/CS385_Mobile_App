@@ -6,8 +6,7 @@
  * - Both see the exchange's kg CO₂e on their own Profile, because both took part.
  * - Campus-wide totals count each exchange's kg CO₂e ONCE, so the saving isn't doubled.
  *
- * These are pure functions. The Supabase `complete_exchange()` database function must follow
- * the same rules (see docs/carbon-data-spec.md); these tests are the reference for it.
+ * These are pure functions, used by every backend; these tests are the reference for the rules.
  */
 import { estimateCo2e, isSubcategory, pointsFromCo2e } from './carbon';
 

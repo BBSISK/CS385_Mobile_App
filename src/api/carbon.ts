@@ -4,7 +4,7 @@
  *
  * Every backend just supplies completed exchanges; the ledger rules (who earns what, no double
  * counting) are worked out here by the tested pure functions in src/lib/ledger, so the numbers
- * are identical on mock, Firebase and Supabase.
+ * are identical on mock and Firebase.
  */
 import { useMemo } from 'react';
 import { backend } from '../backend';

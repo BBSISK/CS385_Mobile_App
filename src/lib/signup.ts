@@ -4,7 +4,7 @@
  * only shows the message.
  */
 
-/** Firebase (and Supabase by default) refuse passwords shorter than this. */
+/** Firebase refuses passwords shorter than this. */
 export const MIN_PASSWORD_LENGTH = 6;
 
 export interface SignUpDraft {

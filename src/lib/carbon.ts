@@ -8,9 +8,8 @@
  *   points        = round(kg CO₂e saved × POINTS_PER_KG)
  *
  * All functions here are pure (no network, no state), so they work offline and are easy to test.
- * Later, the emission factors will come from the `carbon_factors` table in Supabase, which an
- * Edge Function fills from the Climatiq API. The table below is the offline fallback and the
- * source of truth until then. Sources for every number belong in docs/carbon-credits.md.
+ * The emission factors are the constants in the table below. Sources for every number belong in
+ * docs/carbon-credits.md.
  */
 
 /** The four headings items are listed under (Home filter, Browse sections, List form). */
@@ -179,7 +178,7 @@ export interface CarbonImpact {
 
 /**
  * Checks whether a string is a supported sub-category.
- * Item data arrives as plain strings (mock data now, Supabase later), so screens use this
+ * Item data arrives as plain strings (from the mock or from Firestore), so screens use this
  * before calling the calculator.
  * @param value - any string, e.g. an item's `subcategory` field
  * @returns true if the value is one of {@link SUBCATEGORIES} (including legacy types)
@@ -192,7 +191,7 @@ export function isSubcategory(value: string): value is Subcategory {
  * Estimates the kg CO₂e saved by swapping one item instead of buying it new.
  * @param subcategory - the item's type, e.g. "Laptops"
  * @param factors - the factor table to use; defaults to the built-in table, and lets
- *   Supabase values be passed in later without changing this function
+ *   other factor values be passed in without changing this function
  * @returns kg CO₂e saved, unrounded (round only for display, so totals stay accurate)
  */
 export function estimateCo2e(

@@ -36,4 +36,4 @@ The mock item photos are from [Unsplash](https://unsplash.com) and are **free to
 | Hardbacks                 | [Vintage hardcover books on a shelf](https://unsplash.com/photos/vintage-hardcover-books-on-shelf-m8WF7CmV_Ds)                           | Annie Spratt                 |
 | Paperbacks                | [Pile of open paperback books](https://unsplash.com/photos/pile-of-open-paperback-books-LUGuCtvlk1Q)                                     | Gülfer ERGİN                 |
 
-When real listings arrive, students upload their own photos (Supabase Storage) and these placeholders go away.
+When real listings arrive, students upload their own photos (Firebase Cloud Storage) and these placeholders go away.

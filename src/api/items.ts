@@ -1,7 +1,7 @@
 // src/api/items.ts
 /**
  * Data layer for marketplace items. Screens read and add items ONLY through these functions.
- * They work the same on every backend (mock, Firebase, Supabase): see src/backend.
+ * They work the same on every backend (mock and Firebase): see src/backend.
  */
 import { backend, BackendError, type Item } from '../backend';
 import { mockBackend } from '../backend/mock';

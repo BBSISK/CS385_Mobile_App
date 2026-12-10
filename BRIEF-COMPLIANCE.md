@@ -55,9 +55,9 @@ The brief lists the kinds of things that count as a functionality. MintedMU deli
 | **Use conditional rendering**                                | Used throughout. The item screen shows different controls to the owner (Edit, accept or decline a request) and to other students (Request, then the swap's live status). Size is only asked for Clothes. A listing can only be edited until it is swapped. Swapped items disappear from Home. Signed-out students are sent to Log in. The login screen shows a notice when running on demo data. | `src/app/item/[id].tsx`, `src/components/ListingForm.tsx`, `src/components/SwapCard.tsx`, `src/app/index.tsx`, `src/app/_layout.tsx`, `src/app/login.tsx`     |
 | **Project-specific sorting and filtering**                   | Home has a search box and filter chips (All, Clothes, Accessories, Electrical, Books) and hides items already swapped. Browse groups item types by heading, and each type has its own searchable list. Wardrobe filters your swaps into Upcoming, Requests and History, and puts requests for your own items first.                                                                              | `src/app/index.tsx`, `src/app/browse.tsx`, `src/app/category/[name].tsx`, `src/app/wardrobe.tsx`                                                              |
 | **A selection of user interface elements**                   | Search bars, text inputs with validation messages, buttons, chips, radio buttons, pop-up menus, a switch, cards, avatars, a snackbar, top tabs, a bottom tab bar, a side drawer and a photo picker (up to 3 photos per listing).                                                                                                                                                                 | `src/components/ListingForm.tsx`, `src/components/PhotoPicker.tsx`, `src/components/NavDrawer.tsx`, `src/app/settings.tsx`, `src/app/_layout.tsx`             |
-| **Read from an external JSON source** (partly, see the note) | Our demo students, listings and swaps are kept in a JSON file that a seed script loads into Firestore. We also wrote and tested a client for the **Climatiq** carbon API, checked against a recorded Climatiq JSON response.                                                                                                                                                                     | `scripts/seed/seed-data.json`, `scripts/seed/seed-firebase.mjs`, `supabase/functions/_shared/climatiq.ts` and its test                                        |
+| **Read from an external JSON source** (partly, see the note) | Our demo students, listings and swaps are kept in a JSON file that a seed script loads into Firestore, so the app then reads them like any other data.                                                                                                                                                                                                                                           | `scripts/seed/seed-data.json`, `scripts/seed/seed-firebase.mjs`                                                                                               |
 
-**A note on the last row:** the running app does not fetch an external JSON file or call Climatiq itself. The seed JSON is loaded by a script, not by the app, and the Climatiq client is server-side code that will run once our Supabase backend is set up (see section 7). We count the first five rows as our functionalities; the last row is supporting work.
+**A note on the last row:** the running app does not fetch an external JSON file itself. The seed JSON is loaded into Firestore by a script, not by the app. We count the first five rows as our functionalities; the last row is supporting work.
 
 ### Project-specific functionality: carbon credits
 
@@ -82,7 +82,7 @@ The swap rules (who may do what, and when) are pure functions in `src/lib/swaps.
 
 **Evidence that it works**, as of this note:
 
-- `npm test`: **177 tests in 19 suites, all passing**, including a full two-person swap from request to points (`src/__tests__/swapFlow.test.tsx`).
+- `npm test`: **152 tests in 18 suites, all passing**, including a full two-person swap from request to points (`src/__tests__/swapFlow.test.tsx`).
 - `npm run typecheck` (TypeScript strict mode) and `npm run lint` (ESLint): both pass with no errors.
 - GitHub Actions runs all of the above on every pull request (`.github/workflows/ci.yml`).
 
@@ -116,7 +116,7 @@ This is graded individually from lab attendance. To support it, each member's wo
 | Barry Sisk    | Lead / Scrum Master |
 | Aisha Hussein | QA Admin            |
 | Sean Keane    | Front End Wireframe |
-| Adam O'Keeffe | Back End Supabase   |
+| Adam O'Keeffe | Back End            |
 
 ---
 
@@ -124,10 +124,8 @@ This is graded individually from lab attendance. To support it, each member's wo
 
 We would rather say this here than have it found:
 
-- **Backend:** we planned Supabase as the final backend and built the app so it can switch with one setting (`EXPO_PUBLIC_BACKEND`). Supabase is not set up yet, so the app runs on **Firebase**, which is fully working. The Supabase slot is in `src/backend/supabase/`.
 - **Demo data only:** the Notifications, Reviews and Liked tabs show sample data, and Messages is a placeholder.
 - **Not built:** the admin dashboard, the Maynooth-email-only sign-up check, and saving the Settings screen.
-- **Climatiq:** the client is written and tested but not yet called by the app (see section 2). The app uses the same DESNZ factors stored in `src/lib/carbon.ts`.
 
 ---
 

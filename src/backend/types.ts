@@ -1,14 +1,13 @@
 // src/backend/types.ts
 /**
- * The contract every backend (mock, Firebase, Supabase) must follow.
+ * The contract every backend (mock and Firebase) must follow.
  *
  * Screens never import a backend directly. They use the hooks in src/api, which talk only to
- * these interfaces. To move from Firebase to Supabase, write src/backend/supabase/index.ts so
- * it implements `Backend`, then set EXPO_PUBLIC_BACKEND=supabase. No screen changes.
+ * these interfaces, so the tests and offline demos can run on the mock with no screen changes.
  *
  * Rules every implementation must keep:
  * - Reads are subscriptions: call the callback straight away with the current data, then again
- *   whenever it changes (Firestore onSnapshot, Supabase realtime, or polling all fit).
+ *   whenever it changes (Firestore onSnapshot on Firebase).
  * - Return plain app objects (`Item`, `CompletedExchange`, `AppUser`), never SDK types.
  * - Throw `BackendError` with a message a student can read when something fails.
  */
@@ -136,7 +135,7 @@ export interface SwapsRepository {
 }
 
 export interface Backend {
-  name: 'mock' | 'firebase' | 'supabase';
+  name: 'mock' | 'firebase';
   auth: AuthService;
   items: ItemsRepository;
   photos: PhotoStorage;

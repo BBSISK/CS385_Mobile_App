@@ -78,7 +78,7 @@ describe('estimateCo2e', () => {
     expect(estimateCo2e('Outerwear')).toBeGreaterThan(estimateCo2e('Tops'));
   });
 
-  it('uses a custom factor table when one is passed in (e.g. from Supabase)', () => {
+  it('uses a custom factor table when one is passed in (e.g. updated factors)', () => {
     const custom: Record<Subcategory, CarbonFactor> = {
       ...CARBON_FACTORS,
       Tops: { weightKg: 1, kgCo2ePerKg: 10, factorName: 'Clothing' },

@@ -2,7 +2,7 @@
 import type { CompletedExchange } from '../lib/ledger';
 
 /**
- * Completed exchanges used until Supabase is connected.
+ * Completed exchanges for the demo (mock) backend.
  * The signed-in mock user is `username123` (see `user` in mockData.ts): they have given
  * 7 items and received 2. Kept in its own file so it doesn't clash with edits to mockData.ts.
  */
