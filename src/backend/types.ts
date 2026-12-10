@@ -153,6 +153,8 @@ export interface LiveCarbonFactor {
   fetchedAt: string | null;
   /** True when the function reused its cached answer instead of asking Climatiq again. */
   cached: boolean;
+  /** Set when Climatiq failed and this is a fallback: why, e.g. "unauthorized (HTTP 401)". */
+  fallbackReason?: string | null;
 }
 
 export interface CarbonFactorService {

@@ -91,7 +91,11 @@ describe('getClothingFactor', () => {
       log,
     );
 
-    expect(answer).toMatchObject({ kgCo2ePerKg: 21.5, cached: true });
+    expect(answer).toMatchObject({
+      kgCo2ePerKg: 21.5,
+      cached: true,
+      fallbackReason: 'server_error (HTTP 503)',
+    });
     expect(log).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ ok: false }));
   });
 
@@ -103,7 +107,7 @@ describe('getClothingFactor', () => {
       NOW,
     );
 
-    expect(answer).toEqual(BUILT_IN_ANSWER);
+    expect(answer).toEqual({ ...BUILT_IN_ANSWER, fallbackReason: 'missing_key' });
     expect(cache.write).not.toHaveBeenCalled();
   });
 

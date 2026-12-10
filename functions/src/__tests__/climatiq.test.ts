@@ -77,6 +77,19 @@ describe('fetchClothingFactor', () => {
     expect(result).toEqual({ ok: false, reason, status });
   });
 
+  it('keeps Climatiq’s error message for the logs', async () => {
+    const result = await fetchClothingFactor({
+      apiKey: 'k',
+      fetchFn: fakeFetch(400, { error: 'bad_request', message: 'No emission factors found' }),
+    });
+    expect(result).toEqual({
+      ok: false,
+      reason: 'bad_request',
+      status: 400,
+      detail: 'No emission factors found',
+    });
+  });
+
   it('reports a timeout when Climatiq takes too long', async () => {
     const result = await fetchClothingFactor({ apiKey: 'k', fetchFn: hangingFetch, timeoutMs: 20 });
     expect(result).toEqual({ ok: false, reason: 'timeout' });

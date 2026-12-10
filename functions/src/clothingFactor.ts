@@ -34,6 +34,11 @@ export interface ClothingFactorAnswer {
   fetchedAt: string | null;
   /** True when this answer was reused from the cache rather than asked for just now. */
   cached: boolean;
+  /**
+   * Set when Climatiq failed just now and this is a fallback: the failure reason, e.g.
+   * "unauthorized" (wrong key) or "bad_request". Null when all went well.
+   */
+  fallbackReason?: string | null;
 }
 
 /** Where the last good answer is kept (a Firestore document in the real function). */
@@ -98,5 +103,8 @@ export async function getClothingFactor(
   }
 
   log('Climatiq request failed; using the last good answer or the built-in factor', result);
-  return cached ? { ...cached, cached: true } : BUILT_IN_ANSWER;
+  const fallbackReason = result.status ? `${result.reason} (HTTP ${result.status})` : result.reason;
+  return cached
+    ? { ...cached, cached: true, fallbackReason }
+    : { ...BUILT_IN_ANSWER, fallbackReason };
 }

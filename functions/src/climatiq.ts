@@ -68,7 +68,13 @@ export type ClimatiqFactorResult =
       source: string | null;
       year: number | null;
     }
-  | { ok: false; reason: ClimatiqFailure; status?: number };
+  | {
+      ok: false;
+      reason: ClimatiqFailure;
+      status?: number;
+      /** Climatiq's own error message, when it sent one (for the logs). */
+      detail?: string;
+    };
 
 /** The parts of Climatiq's estimate response that we use. */
 interface EstimateResponse {
@@ -117,6 +123,22 @@ export function parseEstimate(body: unknown): ClimatiqFactorResult {
 }
 
 /**
+ * Reads Climatiq's error message from a failed response, so the logs say what went wrong
+ * (e.g. an unknown activity ID). Never throws.
+ * @param response - the non-OK response
+ * @returns the message, or undefined if there wasn't one
+ */
+async function errorDetail(response: Response): Promise<string | undefined> {
+  try {
+    const body = (await response.json()) as { message?: unknown; error?: unknown };
+    const text = body.message ?? body.error;
+    return typeof text === 'string' ? text.slice(0, 300) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Asks Climatiq for the emissions of 1 kg of clothing, which gives the factor in
  * kg CO₂e per kg. Never throws: every problem comes back as `{ ok: false, reason }`.
  * @param config - API key, fetch function and optional overrides
@@ -148,7 +170,12 @@ export async function fetchClothingFactor(config: ClimatiqConfig): Promise<Clima
     });
 
     if (!response.ok) {
-      return { ok: false, reason: failureForStatus(response.status), status: response.status };
+      return {
+        ok: false,
+        reason: failureForStatus(response.status),
+        status: response.status,
+        detail: await errorDetail(response),
+      };
     }
 
     let body: unknown;
