@@ -134,5 +134,11 @@ service cloud.firestore {
       allow create: if signedIn() && validExchange(exchangeId, request.resource.data);
       allow update, delete: if false;
     }
+
+    // Climatiq's last answer, cached by the clothingFactor Cloud Function (the Admin SDK skips
+    // these rules). The app gets it by calling the function, never by reading it directly.
+    match /carbonFactors/{factorId} {
+      allow read, write: if false;
+    }
   }
 }

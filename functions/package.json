@@ -1,0 +1,21 @@
+{
+  "name": "mintedmu-functions",
+  "private": true,
+  "description": "Firebase Cloud Functions for MintedMU (server-side only: holds the Climatiq key)",
+  "main": "lib/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "deploy": "firebase deploy --only functions",
+    "logs": "firebase functions:log"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.6.0",
+    "firebase-functions": "^7.4.0"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3"
+  }
+}

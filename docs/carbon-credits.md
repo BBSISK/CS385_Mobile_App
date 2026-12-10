@@ -101,7 +101,7 @@ Items are listed under four headings: Clothes, Accessories, Electrical and Books
 
 ## Checking the factor with the Climatiq API
 
-Create a free Climatiq account, then keep the API key out of the repo (never commit it). Ask for the emissions of 1 kg of clothing:
+The app does this check itself, through our `clothingFactor` Cloud Function (see `docs/backend.md`), and shows the result under ☰ → How carbon credits work. To check by hand: create a free Climatiq account, keep the API key out of the repo (never commit it), and ask for the emissions of 1 kg of clothing:
 
 ```bash
 curl --request POST \

@@ -6,8 +6,8 @@
  * counting) are worked out here by the tested pure functions in src/lib/ledger, so the numbers
  * are identical on mock and Firebase.
  */
-import { useMemo } from 'react';
-import { backend } from '../backend';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { backend, type LiveCarbonFactor } from '../backend';
 import {
   buildLedger,
   CampusCarbonSummary,
@@ -50,4 +50,46 @@ export function useCampusCarbonSummary(): DataResult<CampusCarbonSummary> {
   const { data: exchanges, loading, error } = useLiveStore(exchangesStore);
   const data = useMemo(() => summariseCampus(buildLedger(exchanges)), [exchanges]);
   return { data, loading, error };
+}
+
+/** What {@link useLiveClothingFactor} returns: the factor (null until it arrives) and a retry. */
+export interface LiveFactorResult extends DataResult<LiveCarbonFactor | null> {
+  /** Asks again, e.g. from a Retry button. */
+  refresh: () => void;
+}
+
+/**
+ * The current clothing emission factor from the Climatiq API, for the "How carbon credits
+ * work" screen. On Firebase it calls our `clothingFactor` Cloud Function, which holds the
+ * Climatiq key; the demo backend answers with the built-in factor.
+ *
+ * Points are NOT worked out from this number: they use the fixed factor in src/lib/carbon.ts,
+ * so a student's points never change after a swap. This is a live check that our figure
+ * still matches the official one.
+ * @returns the factor, loading and error state, and a refresh function
+ */
+export function useLiveClothingFactor(): LiveFactorResult {
+  const [data, setData] = useState<LiveCarbonFactor | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<Error | null>(null);
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    let current = true; // ignore an answer that arrives after the screen has closed
+    backend.carbonFactors
+      .clothing()
+      .then((factor) => current && setData(factor))
+      .catch((e: unknown) => current && setError(e instanceof Error ? e : new Error(String(e))))
+      .finally(() => current && setLoading(false));
+    return () => {
+      current = false;
+    };
+  }, [attempt]);
+
+  const refresh = useCallback(() => {
+    setLoading(true);
+    setError(null);
+    setAttempt((n) => n + 1);
+  }, []);
+  return { data, loading, error, refresh };
 }

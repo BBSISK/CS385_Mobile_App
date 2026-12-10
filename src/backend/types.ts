@@ -134,6 +134,32 @@ export interface SwapsRepository {
   confirm(swapId: string, userId: string): Promise<Swap>;
 }
 
+/**
+ * The clothing emission factor as reported by the Climatiq API, via our Cloud Function
+ * (functions/src/clothingFactor.ts sends the same shape).
+ */
+export interface LiveCarbonFactor {
+  /** kg CO₂e per kg of clothing. */
+  kgCo2ePerKg: number;
+  /** "Climatiq" when the number came from the API, "built-in" when it is the app's own. */
+  provider: 'Climatiq' | 'built-in';
+  /** Climatiq's factor ID, or null for the built-in value. */
+  factorId: string | null;
+  /** Original publisher of the factor, e.g. "BEIS", if known. */
+  source: string | null;
+  /** Year of the factor, if known. */
+  year: number | null;
+  /** When Climatiq was asked (ISO time), or null for the built-in value. */
+  fetchedAt: string | null;
+  /** True when the function reused its cached answer instead of asking Climatiq again. */
+  cached: boolean;
+}
+
+export interface CarbonFactorService {
+  /** Asks for the current clothing factor. Rejects with a BackendError if it can't. */
+  clothing(): Promise<LiveCarbonFactor>;
+}
+
 export interface Backend {
   name: 'mock' | 'firebase';
   auth: AuthService;
@@ -141,6 +167,7 @@ export interface Backend {
   photos: PhotoStorage;
   exchanges: ExchangesRepository;
   swaps: SwapsRepository;
+  carbonFactors: CarbonFactorService;
 }
 
 /** An error with a message that's fine to show on screen. */

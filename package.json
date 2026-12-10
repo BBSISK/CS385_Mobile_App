@@ -70,6 +70,10 @@
     "setupFilesAfterEnv": [
       "<rootDir>/jest.setup.ts"
     ],
-    "testTimeout": 20000
+    "testTimeout": 20000,
+    "modulePathIgnorePatterns": [
+      "<rootDir>/functions/lib",
+      "<rootDir>/functions/node_modules"
+    ]
   }
 }

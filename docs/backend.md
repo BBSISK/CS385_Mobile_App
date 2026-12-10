@@ -65,6 +65,32 @@ Cloud Storage for Firebase only works on the pay-as-you-go **Blaze** plan. It ha
 
 To turn photos on: upgrade to Blaze (set a budget alert of €1) → **Build → Storage → Get started** → paste `storage.rules` into the **Rules** tab → **Publish** → copy the bucket name (e.g. `mintedmu.firebasestorage.app`) into `EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET` → restart Expo with `-c`.
 
+### The Climatiq Cloud Function (live carbon factor)
+
+The "How carbon credits work" screen has a **Live check** card. The app calls our callable Cloud Function `clothingFactor` (`functions/src/index.ts`), which calls the Climatiq API with our secret key and returns the current UK government clothing factor. The key is a Firebase secret, so it is never inside the app.
+
+```
+App (LiveFactorCard) → useLiveClothingFactor() → backend.carbonFactors.clothing()
+   → httpsCallable('clothingFactor', region europe-west1)
+      → Cloud Function: signed in? → cached answer < 24 h old? → else ask Climatiq → save in carbonFactors/clothing
+```
+
+- **Only signed-in students** can call it, and Climatiq is asked **at most once a day** (the answer is cached in Firestore), so we stay far inside Climatiq's free plan.
+- **If Climatiq fails**, the function returns its last good answer, or the app's built-in 22.31 if it has never had one. The card shows an error and a Retry button only if the function itself can't be reached.
+- **Points never use the live number.** They use the fixed factors in `src/lib/carbon.ts`, so nobody's points change after a swap. The card says whether Climatiq's figure still matches ours.
+- In demo mode (no Firebase) the card shows the built-in figure.
+
+**Setting it up (once, about 10 minutes):**
+
+1. The project must be on the **Blaze** plan (Cloud Functions need it, as photos do). Set a budget alert (for example €1). Normal use stays inside the free allowance.
+2. Make a free Climatiq account at https://www.climatiq.io and create an API key.
+3. Install the Firebase CLI and log in: `npm install -g firebase-tools`, then `firebase login`, then `firebase use <your-project-id>`.
+4. Store the key as a secret: `firebase functions:secrets:set CLIMATIQ_API_KEY` (paste the key when asked).
+5. Deploy: `npm ci --prefix functions`, then `firebase deploy --only functions,firestore:rules`.
+6. Open ☰ → How carbon credits work in the app. The card should say "From the Climatiq API".
+
+If the card says "isn't set up yet", the function hasn't been deployed to `europe-west1`. To see what Climatiq answered: `firebase functions:log`.
+
 ### Demo data (seed script)
 
 A new Firestore is empty. To fill it with 4 demo students, 12 listings with photos and 4 completed swaps:
@@ -110,7 +136,8 @@ Both people's Profile and side menu update straight away.
 
 ### Firestore layout
 
-| Collection            | Document fields                                                                                        |
-| --------------------- | ------------------------------------------------------------------------------------------------------ |
-| `items/{auto id}`     | every `Item` field except `id` and `uploaded`, plus `ownerId` (Auth uid) and `createdAt` (server time) |
-| `exchanges/{auto id}` | `CompletedExchange` fields (see `src/lib/ledger.ts`)                                                   |
+| Collection               | Document fields                                                                                        |
+| ------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `items/{auto id}`        | every `Item` field except `id` and `uploaded`, plus `ownerId` (Auth uid) and `createdAt` (server time) |
+| `exchanges/{auto id}`    | `CompletedExchange` fields (see `src/lib/ledger.ts`)                                                   |
+| `carbonFactors/clothing` | Climatiq's last answer, cached by the Cloud Function (the app can't read or write it)                  |

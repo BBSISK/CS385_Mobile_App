@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { ScrollView, View } from 'react-native';
 import { Card, DataTable, Text, useTheme } from 'react-native-paper';
 import { ExternalLink } from '../components/external-link';
+import LiveFactorCard from '../components/LiveFactorCard';
 import TopBar from '../components/TopBar';
 import {
   CARBON_FACTORS,
@@ -94,6 +95,8 @@ export default function CarbonInfo() {
             <Text variant="bodyMedium">{round2(MATERIAL_FACTORS[name])}</Text>
           </View>
         ))}
+
+        <LiveFactorCard />
 
         <Text variant="titleMedium" style={{ marginTop: 8 }}>
           Points for each type of item

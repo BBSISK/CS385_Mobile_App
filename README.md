@@ -46,13 +46,14 @@ The carbon and swap rules stay in shared tested code (`src/lib`), and `src/backe
 | Web version on Render                                            | ✅ Live (CS385-69): https://mintedmu.onrender.com          |
 | **Swap flow**: request → accept → both confirm → points          | ✅ Done (CS385-68), enforced by server-side security rules |
 | Carbon calculator and credit ledger rules                        | ✅ Done as tested pure functions (`src/lib`)               |
+| Live clothing factor from the Climatiq API (Cloud Function)      | ✅ Built and tested; deploy steps in `docs/backend.md`     |
 | Profile carbon totals from completed swaps                       | ✅ Done                                                    |
 | Demo data seed script                                            | ✅ Done (`npm run seed`)                                   |
 | Notifications, Likes, Reviews                                    | ⏳ Still demo data                                         |
 | Messages                                                         | ⏳ Placeholder                                             |
 | Maynooth-only sign-up (email domain check and verification)      | ⏳ Planned                                                 |
 | Admin dashboard                                                  | ⏳ Not started                                             |
-| Tooling: ESLint, Prettier, Husky, Jest (152 tests), CI           | ✅ Done                                                    |
+| Tooling: ESLint, Prettier, Husky, Jest (184 tests), CI           | ✅ Done                                                    |
 
 ### Still to do (agreed 4 December 2026)
 
@@ -109,20 +110,20 @@ List item → Another student requests it → Owner accepts (or declines)
 
 ## Tech stack
 
-| Area               | Choice                                                                             |
-| ------------------ | ---------------------------------------------------------------------------------- |
-| App                | React Native 0.88 with **Expo SDK 58** (React 19.3)                                |
-| Language           | **TypeScript** (strict mode)                                                       |
-| UI                 | **React Native Paper** (Material 3), designed from the Figma Material 3 kit        |
-| Navigation         | Expo Router, routes in `src/app` (tabs: Home, Browse, List, Wardrobe, Profile)     |
-| Backend            | **Firebase**: Auth, Cloud Firestore, Cloud Storage, security rules                 |
-| Carbon data        | UK government (DESNZ) material factors, clothing via the **Climatiq** API; WRAP    |
-| Images             | Free Unsplash stock photos for Browse tiles (`docs/image-credits.md`)              |
-| Hosting (web demo) | **Render** static site (`render.yaml`)                                             |
-| Data layer         | Hooks in `src/api` over one `Backend` interface (`src/backend`); live updates      |
-| Testing            | Jest, React Native Testing Library, Expo Router testing; full two-person swap test |
-| Quality            | ESLint, Prettier, Husky pre-commit hooks, GitHub Actions CI                        |
-| Project management | Jira (Scrum, 1-week sprints): space **CS385**                                      |
+| Area               | Choice                                                                              |
+| ------------------ | ----------------------------------------------------------------------------------- |
+| App                | React Native 0.88 with **Expo SDK 58** (React 19.3)                                 |
+| Language           | **TypeScript** (strict mode)                                                        |
+| UI                 | **React Native Paper** (Material 3), designed from the Figma Material 3 kit         |
+| Navigation         | Expo Router, routes in `src/app` (tabs: Home, Browse, List, Wardrobe, Profile)      |
+| Backend            | **Firebase**: Auth, Cloud Firestore, Cloud Storage, Cloud Functions, security rules |
+| Carbon data        | UK government (DESNZ) material factors, clothing via the **Climatiq** API; WRAP     |
+| Images             | Free Unsplash stock photos for Browse tiles (`docs/image-credits.md`)               |
+| Hosting (web demo) | **Render** static site (`render.yaml`)                                              |
+| Data layer         | Hooks in `src/api` over one `Backend` interface (`src/backend`); live updates       |
+| Testing            | Jest, React Native Testing Library, Expo Router testing; full two-person swap test  |
+| Quality            | ESLint, Prettier, Husky pre-commit hooks, GitHub Actions CI                         |
+| Project management | Jira (Scrum, 1-week sprints): space **CS385**                                       |
 
 ---
 
@@ -204,6 +205,8 @@ src/
   constants/         Theme, icons per heading and type, Browse tile photos and mock data
   lib/               Pure, unit-tested rules: carbon.ts (headings, types, estimates), listing.ts and signup.ts (form checks),
                      ledger.ts (credits), swaps.ts (swap steps)
+functions/           Firebase Cloud Function `clothingFactor`: calls the Climatiq API with the secret key
+                     (server-side only; a lint rule stops the app importing it)
 scripts/seed/        Demo data and the seed script (Firebase Admin SDK)
 firestore.rules      Firebase security rules (storage.rules for photos)
 docs/                Firebase setup, Render deploy, carbon method and sources, image credits
@@ -267,7 +270,7 @@ The older single type "Accessories" still works for existing listings (1.4 kg, 1
 
 **Rules:** both the giver and the receiver earn the full points; campus totals count each exchange's CO₂e once; credits are awarded once only per exchange and user.
 
-**Code:** `src/lib/carbon.ts` (estimates), `src/lib/ledger.ts` (credit rules), `src/lib/swaps.ts` (when points are earned), `src/components/CarbonImpact.tsx` (Item detail card), `src/api/carbon.ts` (data layer). Method, sources and limitations: `docs/carbon-credits.md`; also explained in the app under ☰ → How carbon credits work.
+**Code:** `src/lib/carbon.ts` (estimates), `src/lib/ledger.ts` (credit rules), `src/lib/swaps.ts` (when points are earned), `src/components/CarbonImpact.tsx` (Item detail card), `src/api/carbon.ts` (data layer), `src/components/LiveFactorCard.tsx` and `functions/` (live check against the Climatiq API). Method, sources and limitations: `docs/carbon-credits.md`; also explained in the app under ☰ → How carbon credits work.
 
 ---
 
