@@ -53,10 +53,18 @@ export default function LiveFactorCard() {
                   ? `, checked ${new Date(data.fetchedAt).toLocaleDateString('en-IE')}`
                   : ''}
                 .
+                {data.fallbackReason
+                  ? ` Climatiq didn’t answer just now (${data.fallbackReason}), so this is its last answer.`
+                  : ''}
+              </Text>
+            ) : data.fallbackReason ? (
+              <Text variant="bodyMedium">
+                Climatiq didn’t answer ({data.fallbackReason}), so this is the figure built into the
+                app.
               </Text>
             ) : (
               <Text variant="bodyMedium">
-                Climatiq isn’t connected here, so this is the figure built into the app.
+                Demo mode: Climatiq isn’t connected, so this is the figure built into the app.
               </Text>
             )}
             <Text variant="bodySmall" style={muted}>

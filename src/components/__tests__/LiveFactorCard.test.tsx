@@ -31,7 +31,7 @@ describe('LiveFactorCard', () => {
     await renderCard();
 
     expect(await screen.findByText('22.31 kg CO₂e per kg')).toBeTruthy();
-    expect(screen.getByText(/isn’t connected here/)).toBeTruthy();
+    expect(screen.getByText(/Demo mode: Climatiq isn’t connected/)).toBeTruthy();
     expect(screen.getByText('This matches the figure our points use.')).toBeTruthy();
   });
 
@@ -40,6 +40,20 @@ describe('LiveFactorCard', () => {
     await renderCard();
 
     expect(await screen.findByText(/From the Climatiq API, BEIS 2026, checked/)).toBeTruthy();
+  });
+
+  it('says why when the function fell back to the built-in figure', async () => {
+    jest.spyOn(backend.carbonFactors, 'clothing').mockResolvedValue({
+      ...fromClimatiq,
+      provider: 'built-in',
+      fetchedAt: null,
+      fallbackReason: 'unauthorized (HTTP 401)',
+    });
+    await renderCard();
+
+    expect(
+      await screen.findByText(/Climatiq didn’t answer \(unauthorized \(HTTP 401\)\)/),
+    ).toBeTruthy();
   });
 
   it('says so when Climatiq’s figure differs from ours', async () => {
