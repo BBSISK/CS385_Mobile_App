@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { Avatar, Drawer, Text, useTheme } from 'react-native-paper';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useIsAdmin } from '../api/admin';
 import { useAuth } from '../api/auth';
 import { useCarbonSummary } from '../api/carbon';
 import { useMenu } from './MenuContext';
@@ -85,6 +86,19 @@ export const MENU_SECTIONS: { title: string; links: MenuLink[] }[] = [
   },
 ];
 
+/** Shown at the end of the menu, to admins only. */
+export const ADMIN_SECTION: { title: string; links: MenuLink[] } = {
+  title: 'Admin',
+  links: [
+    {
+      label: 'Admin dashboard',
+      icon: 'shield-account',
+      href: '/admin',
+      activePath: '/admin',
+    },
+  ],
+};
+
 /**
  * Material 3 navigation drawer that slides in from the left when the hamburger icon is tapped.
  * Rendered once in _layout, above the tabs, and opened/closed through useMenu().
@@ -98,6 +112,9 @@ export default function NavDrawer() {
   const { isOpen, closeMenu } = useMenu();
   const { user, signOut } = useAuth();
   const { data: carbon } = useCarbonSummary(user?.id ?? '');
+  // Only admins see the Admin section. The dashboard and its Cloud Function check again.
+  const { isAdmin } = useIsAdmin(user?.id ?? '');
+  const sections = isAdmin ? [...MENU_SECTIONS, ADMIN_SECTION] : MENU_SECTIONS;
 
   const panelWidth = Math.min(320, width * 0.85);
 
@@ -164,7 +181,7 @@ export default function NavDrawer() {
             </Text>
           </View>
 
-          {MENU_SECTIONS.map((section) => (
+          {sections.map((section) => (
             <Drawer.Section key={section.title} title={section.title}>
               {section.links.map((link) => (
                 <Drawer.Item

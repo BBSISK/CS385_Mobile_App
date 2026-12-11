@@ -33,6 +33,7 @@ import { Platform } from 'react-native';
 import type { CompletedExchange } from '../../lib/ledger';
 import { confirmHandOver, exchangeFor, Swap, SwapError } from '../../lib/swaps';
 import {
+  AdminOverview,
   AppUser,
   Backend,
   BackendError,
@@ -78,6 +79,7 @@ const friendlyMessages: Record<string, string> = {
   'functions/not-found': 'The live carbon factor isn’t set up yet (Cloud Function not deployed).',
   'functions/unavailable': 'Can’t reach the server. Check your internet and try again.',
   'functions/internal': 'The live carbon factor isn’t available right now.',
+  'functions/permission-denied': 'Only MintedMU admins can see this.',
 };
 
 function toBackendError(error: unknown): BackendError {
@@ -126,6 +128,11 @@ export function createFirebaseBackend(): Backend {
   const clothingFactor = httpsCallable<void, LiveCarbonFactor>(
     getFunctions(app, FUNCTIONS_REGION),
     'clothingFactor',
+  );
+  // The admin dashboard's data. The function checks the caller's admin claim itself.
+  const adminOverview = httpsCallable<void, AdminOverview>(
+    getFunctions(app, FUNCTIONS_REGION),
+    'adminOverview',
   );
 
   const wrap =
@@ -226,6 +233,16 @@ export function createFirebaseBackend(): Backend {
 
     carbonFactors: {
       clothing: wrap(async () => (await clothingFactor()).data),
+    },
+
+    admin: {
+      isAdmin: wrap(async () => {
+        if (!auth.currentUser) return false;
+        // true = fetch a fresh token, so a claim set after sign-in shows up straight away.
+        const { claims } = await auth.currentUser.getIdTokenResult(true);
+        return claims.admin === true;
+      }),
+      overview: wrap(async () => (await adminOverview()).data),
     },
 
     swaps: {

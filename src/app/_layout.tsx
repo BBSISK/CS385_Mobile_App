@@ -26,6 +26,7 @@ const hiddenScreens = [
   'login',
   'signup',
   'edit/[id]',
+  'admin',
 ] as const;
 
 function TabsLayout() {

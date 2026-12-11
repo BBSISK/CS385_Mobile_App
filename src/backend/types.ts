@@ -162,6 +162,84 @@ export interface CarbonFactorService {
   clothing(): Promise<LiveCarbonFactor>;
 }
 
+// ---------- Admin dashboard ----------
+// What the `adminOverview` Cloud Function sends. A copy of the types in
+// functions/src/adminOverview.ts (the app may not import server code);
+// functions/src/__tests__/adminOverview.test.ts fails to type-check if the two drift apart.
+
+/** A Firebase Auth account, as the dashboard shows it. */
+export interface AdminUserRow {
+  id: string;
+  email: string;
+  /** Part of the email before the @, as the app shows it. */
+  username: string;
+  /** ISO time the account was made, or null if unknown. */
+  createdAt: string | null;
+  /** ISO time of the last sign-in, or null if never. */
+  lastSignInAt: string | null;
+  disabled: boolean;
+  admin: boolean;
+}
+
+export interface AdminItemRow {
+  id: string;
+  title: string;
+  subcategory: string;
+  status: string;
+  ownerId: string;
+  ownerName: string;
+  /** ISO time it was listed, or null for old documents without one. */
+  createdAt: string | null;
+  /** True for the seed script's demo data. */
+  seed: boolean;
+}
+
+export interface AdminSwapRow {
+  id: string;
+  itemId: string;
+  itemTitle: string;
+  subcategory: string;
+  giverId: string;
+  giverName: string;
+  receiverId: string;
+  receiverName: string;
+  status: string;
+  createdAt: string | null;
+  completedAt: string | null;
+}
+
+export interface AdminExchangeRow {
+  id: string;
+  itemId: string;
+  giverId: string;
+  receiverId: string;
+  subcategory: string;
+  completedAt: string;
+}
+
+export interface AdminOverview {
+  /** ISO time this snapshot was made. */
+  generatedAt: string;
+  users: AdminUserRow[];
+  items: AdminItemRow[];
+  swaps: AdminSwapRow[];
+  exchanges: AdminExchangeRow[];
+}
+
+/**
+ * The admin dashboard. Admins are marked with an `admin` custom claim on their Firebase Auth
+ * account, set by scripts/admin/set-admin.mjs. Only the server can set it.
+ */
+export interface AdminService {
+  /** True if the signed-in user is an admin. False when signed out. */
+  isAdmin(): Promise<boolean>;
+  /**
+   * Every account, listing, swap and completed exchange. Read-only.
+   * @throws BackendError if the caller isn't an admin or the server can't be reached
+   */
+  overview(): Promise<AdminOverview>;
+}
+
 export interface Backend {
   name: 'mock' | 'firebase';
   auth: AuthService;
@@ -170,6 +248,7 @@ export interface Backend {
   exchanges: ExchangesRepository;
   swaps: SwapsRepository;
   carbonFactors: CarbonFactorService;
+  admin: AdminService;
 }
 
 /** An error with a message that's fine to show on screen. */
