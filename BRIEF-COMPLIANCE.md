@@ -64,6 +64,12 @@ The brief lists the kinds of things that count as a functionality. MintedMU deli
 
 On top of the brief's examples, the app works out the carbon saving of each swap. Every item type has a typical weight and a UK government (DESNZ 2026) material factor, and the saving is `weight × factor × 0.646` (WRAP's rate at which second-hand replaces buying new). The estimate is shown live while you list an item and on each item page, and both students' Profile totals and the campus total in About add up their completed swaps. The method is explained in the app under ☰ → How carbon credits work. Code: `src/lib/carbon.ts`, `src/lib/ledger.ts`, `src/components/CarbonImpact.tsx`.
 
+### Admin dashboard
+
+Admins get an extra **Admin dashboard** in the side menu (☰ → Admin). It shows campus totals (credits issued, users, recent sign-ins, completed swaps, kg CO₂e saved, open requests, active listings), then searchable lists of every user with their points, every credit issued, every swap and every listing. It is read-only.
+
+Admins are marked with an `admin` custom claim on their Firebase Authentication account, which only our `npm run admin` script (Firebase Admin SDK) can set, so a student cannot make themselves an admin. The data comes from a second Cloud Function, `adminOverview`, which checks that claim on the server before it reads anything; students are refused even if they find the screen. The points use the same tested ledger rules as Profile, so an admin sees exactly the numbers students see. Code: `functions/src/adminOverview.ts`, `src/lib/admin.ts`, `src/api/admin.ts`, `src/app/admin.tsx`, `scripts/admin/set-admin.mjs`.
+
 ---
 
 ## 3. A working application, and how the functionalities blend together
@@ -83,7 +89,7 @@ The swap rules (who may do what, and when) are pure functions in `src/lib/swaps.
 
 **Evidence that it works**, as of this note:
 
-- `npm test`: **186 tests in 21 suites, all passing**, including a full two-person swap from request to points (`src/__tests__/swapFlow.test.tsx`).
+- `npm test`: **203 tests in 23 suites, all passing**, including a full two-person swap from request to points (`src/__tests__/swapFlow.test.tsx`).
 - `npm run typecheck` (TypeScript strict mode) and `npm run lint` (ESLint): both pass with no errors.
 - GitHub Actions runs all of the above on every pull request (`.github/workflows/ci.yml`).
 
@@ -138,7 +144,7 @@ This is graded individually from lab attendance. To support it, each member's wo
 We would rather say this here than have it found:
 
 - **Demo data only:** the Notifications, Reviews and Liked tabs show sample data, and Messages is a placeholder.
-- **Not built:** the admin dashboard, the Maynooth-email-only sign-up check, and saving the Settings screen.
+- **Not built:** the Maynooth-email-only sign-up check, and saving the Settings screen. The admin dashboard shows data but has no moderation tools (it cannot remove a listing or block a user).
 
 ---
 

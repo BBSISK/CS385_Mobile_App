@@ -52,8 +52,8 @@ The carbon and swap rules stay in shared tested code (`src/lib`), and `src/backe
 | Notifications, Likes, Reviews                                    | ⏳ Still demo data                                          |
 | Messages                                                         | ⏳ Placeholder                                              |
 | Maynooth-only sign-up (email domain check and verification)      | ⏳ Planned                                                  |
-| Admin dashboard                                                  | ⏳ Not started                                              |
-| Tooling: ESLint, Prettier, Husky, Jest (186 tests), CI           | ✅ Done                                                     |
+| Admin dashboard: users, credits issued, swaps, listings, totals  | ✅ Done (CS385-78), admins only, read-only                  |
+| Tooling: ESLint, Prettier, Husky, Jest (203 tests), CI           | ✅ Done                                                     |
 | Brief compliance note for the lecturer (`BRIEF-COMPLIANCE.md`)   | ✅ Done                                                     |
 | Screencast video                                                 | ⏳ Recorded; commentary being added                         |
 
@@ -76,7 +76,7 @@ The carbon and swap rules stay in shared tested code (`src/lib`), and `src/backe
 
 - **Reuse over buying new.** Every swap keeps an item in use and out of landfill.
 - **Visible impact.** Each completed swap awards carbon points and an estimated kg CO₂e saved, shown to both students on their Profile.
-- **Campus-wide picture.** Total swaps and CO₂e saved across the university are shown in the app (About), and will feature on the admin dashboard.
+- **Campus-wide picture.** Total swaps and CO₂e saved across the university are shown in the app (About) and on the admin dashboard.
 
 ---
 
@@ -94,7 +94,7 @@ The carbon and swap rules stay in shared tested code (`src/lib`), and `src/backe
 | **Wardrobe**       | `src/app/wardrobe.tsx`                      | My items (your own listings, tap to edit), Scheduled swaps (Upcoming, Requests, History), Messages                            | Built except Messages and Liked             |
 | **Profile**        | `src/app/profile.tsx`                       | Dashboard (**carbon points**, items donated, **kg CO₂e saved**), Reviews, Notifications                                       | Points real; Reviews and Notifications demo |
 | **Side menu**      | `src/components/NavDrawer.tsx`              | Shortcuts, How carbon credits work, Settings, Help & FAQ, About, Sign out                                                     | Built                                       |
-| **Admin**          | —                                           | All transactions with filters, analytics (KPI tiles and charts), and moderation of reported listings                          | Not started                                 |
+| **Admin**          | `src/app/admin.tsx`                         | Admins only (☰ → Admin): campus totals, then searchable lists of users with points, credits issued, swaps and listings       | Built (read-only; no moderation yet)        |
 
 ### The swap loop
 
@@ -206,10 +206,12 @@ src/
   components/        Shared UI (TopBar, NavDrawer, ItemCard, ListingForm, SwapCard, CarbonImpact…)
   constants/         Theme, icons per heading and type, Browse tile photos and mock data
   lib/               Pure, unit-tested rules: carbon.ts (headings, types, estimates), listing.ts and signup.ts (form checks),
-                     ledger.ts (credits), swaps.ts (swap steps)
-functions/           Firebase Cloud Function `clothingFactor`: calls the Climatiq API with the secret key
+                     ledger.ts (credits), swaps.ts (swap steps), admin.ts (admin totals)
+functions/           Firebase Cloud Functions: `clothingFactor` calls the Climatiq API with the secret key;
+                     `adminOverview` sends the admin dashboard its data (admins only)
                      (server-side only; a lint rule stops the app importing it)
 scripts/seed/        Demo data and the seed script (Firebase Admin SDK)
+scripts/admin/       Make an account an admin (npm run admin)
 firestore.rules      Firebase security rules (storage.rules for photos)
 docs/                Firebase setup, Render deploy, carbon method and sources, image credits
 render.yaml          Render static-site blueprint for the web demo

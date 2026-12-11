@@ -69,3 +69,18 @@ describe('shared helpers', () => {
     expect(formatUploaded(new Date('2026-11-20T09:00:00Z'), now)).toBe('20 Nov');
   });
 });
+
+describe('mock admin', () => {
+  it('lets the demo user (the demo admin) see the dashboard, and nobody else', async () => {
+    await mockBackend.auth.signIn('anything@mumail.ie', 'pw');
+    expect(await mockBackend.admin.isAdmin()).toBe(true);
+    const overview = await mockBackend.admin.overview();
+    expect(overview.users.length).toBeGreaterThan(0);
+    expect(overview.exchanges.length).toBeGreaterThan(0);
+
+    await mockBackend.auth.signIn('randomuser99@mumail.ie', 'pw');
+    expect(await mockBackend.admin.isAdmin()).toBe(false);
+    await expect(mockBackend.admin.overview()).rejects.toThrow('Only MintedMU admins');
+    mockBackend.reset();
+  });
+});

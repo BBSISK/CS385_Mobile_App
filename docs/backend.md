@@ -91,6 +91,36 @@ App (LiveFactorCard) → useLiveClothingFactor() → backend.carbonFactors.cloth
 
 If the card says "isn't set up yet", the function hasn't been deployed to `europe-west1`. To see what Climatiq answered: `firebase functions:log`.
 
+### Admin dashboard (the `adminOverview` Cloud Function)
+
+Admins see **☰ → Admin → Admin dashboard**: campus totals, then every user (with points), every credit issued, every swap and every listing. It only reads; nothing on it changes data.
+
+```
+App (src/app/admin.tsx) → useAdminSummary() → backend.admin.overview()
+   → httpsCallable('adminOverview', region europe-west1)
+      → Cloud Function: signed in? admin claim? → list Auth users + read items, swaps, exchanges
+   → src/lib/admin.ts works out the totals with the same ledger rules as Profile
+```
+
+- **Who is an admin:** accounts with the `admin` custom claim on their Firebase Auth account. Only the Admin SDK can set claims, so the app can't, and a student can't make themselves one.
+- **Why a Cloud Function:** the app can't list Auth accounts, and `firestore.rules` only lets a student read their own swaps. The function uses the Admin SDK, checks the claim first, and refuses everyone else (`permission-denied`). So `firestore.rules` doesn't change.
+- In demo mode (no Firebase) the built-in demo student is the admin.
+
+**Setting it up (once):**
+
+1. Deploy the function: `npm ci --prefix functions`, then `firebase deploy --only functions:adminOverview`.
+2. Make yourself an admin (uses `firebase-admin-key.json`, as the seed does; create the account in the app first):
+
+   ```bash
+   npm run admin -- --add you@mumail.ie
+   npm run admin -- --list
+   npm run admin -- --remove you@mumail.ie
+   ```
+
+3. Reload the app (or sign out and in). The Admin section appears at the bottom of the side menu.
+
+To try it with no real data, run the emulators with a demo project: `firebase emulators:start --only auth,firestore,functions --project demo-mintedmu`.
+
 ### Demo data (seed script)
 
 A new Firestore is empty. To fill it with 4 demo students, 12 listings with photos and 4 completed swaps:

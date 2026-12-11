@@ -62,7 +62,8 @@
     "typecheck": "tsc --noEmit",
     "prepare": "husky",
     "test": "jest",
-    "seed": "node scripts/seed/seed-firebase.mjs"
+    "seed": "node scripts/seed/seed-firebase.mjs",
+    "admin": "node scripts/admin/set-admin.mjs"
   },
   "private": true,
   "jest": {

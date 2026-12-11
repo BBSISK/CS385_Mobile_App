@@ -9,7 +9,15 @@ import { completedExchanges } from '../constants/mockExchanges';
 import type { CompletedExchange } from '../lib/ledger';
 import { confirmHandOver, exchangeFor, Swap, SwapError } from '../lib/swaps';
 import { CLOTHING_KG_CO2E_PER_KG } from '../lib/carbon';
-import { AppUser, Backend, BackendError, Item, NewItem, usernameFromEmail } from './types';
+import {
+  AdminOverview,
+  AppUser,
+  Backend,
+  BackendError,
+  Item,
+  NewItem,
+  usernameFromEmail,
+} from './types';
 
 /** The demo student. Signing in with any email and password signs in as them... */
 export const DEMO_USER: AppUser = {
@@ -23,6 +31,9 @@ export const DEMO_USER: AppUser = {
  * That lets you play both sides of a swap without a real backend.
  */
 const OTHER_DEMO_STUDENTS = ['randomuser99', 'anotheruser03', 'imsosustainable'];
+
+/** In the demo, the built-in student is also the admin, so the dashboard can be tried out. */
+const DEMO_ADMIN_ID = DEMO_USER.id;
 
 const photoOf = (itemId: string) => mockItems.find((i) => i.id === itemId)?.image;
 
@@ -210,6 +221,53 @@ function createMockBackend(): Backend & { reset(): void } {
           if (error instanceof SwapError) throw new BackendError(error.message);
           throw error;
         }
+      },
+    },
+
+    admin: {
+      async isAdmin() {
+        return user?.id === DEMO_ADMIN_ID;
+      },
+      async overview(): Promise<AdminOverview> {
+        if (user?.id !== DEMO_ADMIN_ID)
+          throw new BackendError('Only MintedMU admins can see this.');
+        const ids = [DEMO_USER.id, ...OTHER_DEMO_STUDENTS];
+        return {
+          generatedAt: new Date().toISOString(),
+          users: ids.map((id, n) => ({
+            id,
+            email: `${id}@mumail.ie`,
+            username: id,
+            createdAt: `2026-10-0${n + 1}T09:00:00.000Z`,
+            lastSignInAt: `2026-12-0${n + 1}T09:00:00.000Z`,
+            disabled: false,
+            admin: id === DEMO_ADMIN_ID,
+          })),
+          items: items.map((i) => ({
+            id: i.id,
+            title: i.title,
+            subcategory: i.subcategory,
+            status: i.status,
+            ownerId: i.ownerId ?? DEMO_USER.id,
+            ownerName: i.ownerName ?? DEMO_USER.username,
+            createdAt: null,
+            seed: false,
+          })),
+          swaps: swaps.map((s) => ({
+            id: s.id,
+            itemId: s.itemId,
+            itemTitle: s.itemTitle,
+            subcategory: s.subcategory,
+            giverId: s.giverId,
+            giverName: s.giverName,
+            receiverId: s.receiverId,
+            receiverName: s.receiverName,
+            status: s.status,
+            createdAt: s.createdAt,
+            completedAt: s.completedAt ?? null,
+          })),
+          exchanges: [...exchanges].sort((a, b) => b.completedAt.localeCompare(a.completedAt)),
+        };
       },
     },
 

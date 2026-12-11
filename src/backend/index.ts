@@ -9,7 +9,7 @@
 import { mockBackend } from './mock';
 import type { Backend } from './types';
 
-export type { AppUser, Item, LiveCarbonFactor, NewItem } from './types';
+export type { AdminOverview, AppUser, Item, LiveCarbonFactor, NewItem } from './types';
 export { BackendError } from './types';
 
 function chooseBackend(): Backend {
