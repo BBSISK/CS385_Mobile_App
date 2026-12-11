@@ -93,6 +93,8 @@ If the card says "isn't set up yet", the function hasn't been deployed to `europ
 
 ### Admin dashboard (the `adminOverview` Cloud Function)
 
+**Deployed and live** on `mintedmu` (europe-west1) since 11 December 2026.
+
 Admins see **☰ → Admin → Admin dashboard**: campus totals, then every user (with points), every credit issued, every swap and every listing. It only reads; nothing on it changes data.
 
 ```
