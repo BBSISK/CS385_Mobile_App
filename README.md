@@ -16,7 +16,7 @@ Built for **CS385 Mobile Apps Development** (Maynooth University, 2026–27) und
 
 ## Backend: Firebase
 
-MintedMU runs on **Firebase**: Authentication for accounts, Cloud Firestore for listings, swaps and exchanges, and Cloud Storage for photos. (We first planned to move to Supabase, and on 10 December 2026 decided to stay on Firebase only.)
+MintedMU runs on **Firebase**: Authentication for accounts (and the admin role), Cloud Firestore for listings, swaps and exchanges, Cloud Storage for photos, and two Cloud Functions (`clothingFactor` for the Climatiq API, `adminOverview` for the admin dashboard). (We first planned to move to Supabase, and on 10 December 2026 decided to stay on Firebase only.)
 
 Screens never talk to Firebase directly: they use hooks in `src/api`, which talk to one `Backend` interface (`src/backend/types.ts`). That lets the tests and offline demos run on in-memory data:
 
@@ -29,7 +29,7 @@ The carbon and swap rules stay in shared tested code (`src/lib`), and `src/backe
 
 ---
 
-## Current status (10 December 2026, Sprint 8)
+## Current status (11 December 2026, Sprint 8)
 
 | Area                                                             | Status                                                      |
 | ---------------------------------------------------------------- | ----------------------------------------------------------- |
@@ -52,7 +52,7 @@ The carbon and swap rules stay in shared tested code (`src/lib`), and `src/backe
 | Notifications, Likes, Reviews                                    | ⏳ Still demo data                                          |
 | Messages                                                         | ⏳ Placeholder                                              |
 | Maynooth-only sign-up (email domain check and verification)      | ⏳ Planned                                                  |
-| Admin dashboard: users, credits issued, swaps, listings, totals  | ✅ Done (CS385-78), admins only, read-only                  |
+| Admin dashboard: users, credits issued, swaps, listings, totals  | ✅ Deployed and live (CS385-78): admins only, read-only     |
 | Tooling: ESLint, Prettier, Husky, Jest (203 tests), CI           | ✅ Done                                                     |
 | Brief compliance note for the lecturer (`BRIEF-COMPLIANCE.md`)   | ✅ Done                                                     |
 | Screencast video                                                 | ⏳ Recorded; commentary being added                         |
@@ -65,7 +65,7 @@ The carbon and swap rules stay in shared tested code (`src/lib`), and `src/backe
 | **CS385-75** | User icons throughout the interface, visible on login                      | Seán  |
 | **CS385-76** | Another eco level on the Dashboard at 5000 points                          | Aisha |
 | **CS385-77** | Review colours and styling across the app and implement the changes        | Seán  |
-| **CS385-78** | Admin account with reports on total credits                                | Aisha |
+| **CS385-78** | ✅ Done 11 Dec: admin account with reports on total credits (live)         | Aisha |
 | **CS385-79** | After a completed swap, prompt both students to review and rate each other | Seán  |
 | **CS385-80** | Guardrail against circular and duplicate swaps (stop gaming the points)    | Barry |
 | **CS385-82** | Record the screencast video of the app working (recorded; commentary next) | Barry |
@@ -94,7 +94,7 @@ The carbon and swap rules stay in shared tested code (`src/lib`), and `src/backe
 | **Wardrobe**       | `src/app/wardrobe.tsx`                      | My items (your own listings, tap to edit), Scheduled swaps (Upcoming, Requests, History), Messages                            | Built except Messages and Liked             |
 | **Profile**        | `src/app/profile.tsx`                       | Dashboard (**carbon points**, items donated, **kg CO₂e saved**), Reviews, Notifications                                       | Points real; Reviews and Notifications demo |
 | **Side menu**      | `src/components/NavDrawer.tsx`              | Shortcuts, How carbon credits work, Settings, Help & FAQ, About, Sign out                                                     | Built                                       |
-| **Admin**          | `src/app/admin.tsx`                         | Admins only (☰ → Admin): campus totals, then searchable lists of users with points, credits issued, swaps and listings       | Built (read-only; no moderation yet)        |
+| **Admin**          | `src/app/admin.tsx`                         | Admins only (☰ → Admin): campus totals, then searchable lists of users with points, credits issued, swaps and listings       | Live (read-only; no moderation yet)         |
 
 ### The swap loop
 
@@ -188,8 +188,32 @@ npm run seed -- --reset            # remove the demo data
 The seed needs a Firebase service-account key saved as `firebase-admin-key.json` (never committed); see `docs/backend.md`. Demo students: `aoife.seed@mintedmu.test`, `cian.seed@…`, `niamh.seed@…`, `oisin.seed@…`, all with password `MintedMU-demo1`.
 
 ```bash
+npm run admin -- --list                    # who is an admin
+npm run admin -- --add someone@mumail.ie   # make an account an admin
+npm run admin -- --remove someone@mumail.ie
+```
+
+The admin script uses the same `firebase-admin-key.json`. See [Admin accounts](#admin-accounts) below.
+
+```bash
 npx expo install --check   # are our packages the versions SDK 58 expects?
 ```
+
+### Admin accounts
+
+The **Admin dashboard** (☰ → Admin, `src/app/admin.tsx`) is live on Firebase. It shows campus totals (credits issued, users, sign-ins in the last 7 days, completed swaps, kg CO₂e saved, open requests, active listings) and searchable lists of users with their points, every credit issued, every swap and every listing. It only reads; it changes nothing.
+
+Only admins see it. An admin is an account with an `admin` custom claim on its Firebase Auth record. The app can't set claims, so a student can't make themselves one.
+
+To add an admin:
+
+1. The person signs up in the app first, so their account exists.
+2. On a computer with the project and `firebase-admin-key.json` (see `docs/backend.md`), run `npm run admin -- --add their.email@mumail.ie`. Type the real email, without `< >`.
+3. They reload the app (or sign out and in). **Admin** appears at the bottom of the ☰ menu.
+
+Use `npm run admin -- --list` to see the admins and `--remove` to take it away. The data comes from the `adminOverview` Cloud Function, which checks the claim again on the server, so a student who finds the screen is refused. If you change `functions/`, redeploy it with `firebase deploy --only functions:adminOverview`.
+
+In demo mode (no Firebase) the built-in demo student is the admin, so you can try the screen without any setup.
 
 ---
 
@@ -228,7 +252,7 @@ The same shapes are used by Firebase and the demo backend (`src/backend/types.ts
 
 | Entity           | Key fields                                                                                                                                               | Firebase                                     |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| **User**         | id, email, username                                                                                                                                      | Firebase Auth                                |
+| **User**         | id, email, username; admins also carry an `admin: true` custom claim                                                                                     | Firebase Auth                                |
 | **Item**         | id, ownerId, ownerName, title, description, category, subcategory, condition, size, pickup, photos[], status (`Active` → `Completed`)                    | `items/{id}`                                 |
 | **Swap**         | id, itemId, giverId, receiverId, pickup, status (`requested` → `accepted` → `completed`, or `declined` / `cancelled`), giverConfirmed, receiverConfirmed | `swaps/{id}`                                 |
 | **Exchange**     | id (= swap id), itemId, giverId, receiverId, subcategory, completedAt                                                                                    | `exchanges/{swapId}`                         |
