@@ -103,23 +103,24 @@ The swap rules (who may do what, and when) are pure functions in `src/lib/swaps.
 
 ## 4. Screencast video (5%)
 
-Our screencast runs about 4 minutes 20 seconds and follows one swap from sign-up to carbon points, with commentary. It shows two students side by side: Aoife (giving an item) and Cian (receiving it). It is uploaded separately to Moodle, under 100 MB.
+Our screencast runs **4 minutes 50 seconds** (16 MB, 1080p) and follows one swap from sign-up to carbon points, then shows the admin dashboard, with our own spoken commentary. It shows two students side by side: Aoife (giving an item) and Cian (receiving it), and in scene 9 Niamh, an admin. Each scene has an on-screen panel that names the part of the brief it shows and how the code does it. The background music was generated for the video and is royalty-free. Accounts of other students are hidden or blurred.
 
-| Time | Scene                       | Functionality shown                               |
-| ---- | --------------------------- | ------------------------------------------------- |
-| 0:00 | Overview                    | The app and its theme                             |
-| 0:20 | Sign up and log in          | Firebase Authentication API; form checks          |
-| 0:45 | Search and filter           | Read from Cloud Firestore; sorting and filtering  |
-| 1:15 | Browse and item detail      | UI elements; carbon calculation                   |
-| 1:40 | Request and accept          | Live database updates; screens change by role     |
-| 2:05 | Hand-over and carbon points | How the functionalities blend together            |
-| 2:35 | List an item                | Conditional form; carbon estimate; database write |
-| 3:15 | How carbon credits work     | Climatiq API through our Firebase Cloud Function  |
-| 3:50 | About and wrap-up           | Campus impact totals                              |
+**File:** `docs/video/MintedMU-screencast.mp4` in this repository. It is also uploaded separately to Moodle.
 
-<!-- If the video is too large for Moodle, put the Microsoft Stream or OneDrive link here and in a text file in the ZIP. -->
+| Time | Scene                               | Functionality shown                                                |
+| ---- | ----------------------------------- | ------------------------------------------------------------------ |
+| 0:00 | Overview and stack                  | The app, its theme and the technology                              |
+| 0:17 | Sign up and log in                  | Firebase Authentication API; form checks; conditional rendering    |
+| 0:41 | Search and filter                   | Read from Cloud Firestore; sorting and filtering                   |
+| 1:05 | Browse and item detail              | UI elements; project-specific carbon calculation                   |
+| 1:30 | Request and accept                  | Live database reads and writes; screens change by role             |
+| 2:00 | Hand-over and carbon points         | How the functionalities blend together                             |
+| 2:30 | List an item                        | UI elements; conditional form; database write                      |
+| 3:10 | Carbon credits and the Climatiq API | Read from an API through our Firebase Cloud Function               |
+| 3:40 | Admin dashboard                     | Read from an API (`adminOverview`); sorting and filtering; by role |
+| 4:25 | About and wrap-up                   | Campus impact totals                                               |
 
-Screencast link (if not uploaded directly): _to be added_
+We also made a **30-second teaser** (`docs/video/MintedMU-teaser-30s.mp4`, vertical 1080×1920, 8 MB, no commentary) for social media. It is extra and not part of the graded screencast.
 
 ---
 
@@ -128,7 +129,7 @@ Screencast link (if not uploaded directly): _to be added_
 - **One ZIP on Moodle**, with all source code and without `node_modules`. Our GitHub repository is https://github.com/BBSISK/CS385_Mobile_App.
 - **Well organised.** Screens live in `src/app` (one file per screen, Expo Router), shared UI in `src/components`, data hooks in `src/api`, the backend behind one interface in `src/backend`, and the app's rules as pure, tested functions in `src/lib`. Tests sit next to the code they test, in `__tests__` folders. The full layout is in `README.md` under "Project structure".
 - **Commented.** Our Definition of Done asks for a doc comment on every exported component, hook and function, and "why" comments on non-obvious logic. The core of the app (`src/lib`, `src/api`, `src/backend` and the screens) follows this.
-- **Supporting documents** in `docs/`: backend setup, how carbon credits are calculated and their sources, image credits for the stock photos, and the web deploy.
+- **Supporting documents** in `docs/`: backend setup, how carbon credits are calculated and their sources, image credits for the stock photos, and the web deploy. `docs/video/` holds the screencast and the 30-second teaser.
 
 ---
 
@@ -159,4 +160,4 @@ We would rather say this here than have it found:
 Deadline: **22 December 2026, 12:00 (Maynooth time)**, submitted by one nominated group member.
 
 - [ ] Submission 1: source code in **one ZIP** on Moodle, without `node_modules`, including this file
-- [ ] Submission 2: screencast video (3 to 5 minutes, under 100 MB) on Moodle, or a link in a text file in the ZIP
+- [ ] Submission 2: screencast video on Moodle: `docs/video/MintedMU-screencast.mp4` (4:50, 16 MB, so within 3 to 5 minutes and under 100 MB)

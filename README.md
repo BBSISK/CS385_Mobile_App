@@ -29,7 +29,7 @@ The carbon and swap rules stay in shared tested code (`src/lib`), and `src/backe
 
 ---
 
-## Current status (11 December 2026, Sprint 8)
+## Current status (12 December 2026, Sprint 8)
 
 | Area                                                             | Status                                                      |
 | ---------------------------------------------------------------- | ----------------------------------------------------------- |
@@ -55,7 +55,7 @@ The carbon and swap rules stay in shared tested code (`src/lib`), and `src/backe
 | Admin dashboard: users, credits issued, swaps, listings, totals  | ✅ Deployed and live (CS385-78): admins only, read-only     |
 | Tooling: ESLint, Prettier, Husky, Jest (203 tests), CI           | ✅ Done                                                     |
 | Brief compliance note for the lecturer (`BRIEF-COMPLIANCE.md`)   | ✅ Done                                                     |
-| Screencast video                                                 | ⏳ Recorded; commentary being added                         |
+| Screencast video (4:50, narrated) and 30-second teaser           | ✅ Done (CS385-82): in `docs/video/`                        |
 
 ### Still to do (agreed 4 December 2026)
 
@@ -68,7 +68,7 @@ The carbon and swap rules stay in shared tested code (`src/lib`), and `src/backe
 | **CS385-78** | ✅ Done 11 Dec: admin account with reports on total credits (live)         | Aisha |
 | **CS385-79** | After a completed swap, prompt both students to review and rate each other | Seán  |
 | **CS385-80** | Guardrail against circular and duplicate swaps (stop gaming the points)    | Barry |
-| **CS385-82** | Record the screencast video of the app working (recorded; commentary next) | Barry |
+| **CS385-82** | ✅ Done 12 Dec: screencast video with commentary, plus a 30 s teaser       | Barry |
 
 ---
 
@@ -238,6 +238,7 @@ scripts/seed/        Demo data and the seed script (Firebase Admin SDK)
 scripts/admin/       Make an account an admin (npm run admin)
 firestore.rules      Firebase security rules (storage.rules for photos)
 docs/                Firebase setup, Render deploy, carbon method and sources, image credits
+  video/             The screencast (MintedMU-screencast.mp4) and the 30-second teaser (MintedMU-teaser-30s.mp4)
 render.yaml          Render static-site blueprint for the web demo
 .github/             PR template and CI workflow
 ```
@@ -356,7 +357,17 @@ A ticket is **Done** when:
 ## Coursework deliverables
 
 - [ ] All source code, **commented properly**
-- [ ] A short **screencast video** of the app working (a working demo)
+- [x] A short **screencast video** of the app working (a working demo): see "Videos" below
+
+### Videos
+
+| File                                 | What it is                                                                                                       | Length | Size  |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ------ | ----- |
+| `docs/video/MintedMU-screencast.mp4` | The submission screencast: one swap from sign-up to carbon points, plus the admin dashboard, with our commentary | 4:50   | 16 MB |
+| `docs/video/MintedMU-teaser-30s.mp4` | A 30-second vertical teaser (1080×1920) for social media, no commentary                                          | 0:30   | 8 MB  |
+
+The screencast shows two seed students side by side (Aoife giving, Cian receiving, then Niamh as an admin) on the live web version. Each scene has an on-screen panel naming the brief requirement it covers; the scene list is in `BRIEF-COMPLIANCE.md`, section 4. The background music was generated for the video and is royalty-free. Other students' accounts are hidden or blurred.
+
 - [ ] Submitted before the deadline: **Tuesday 22 December 2026, 12:00 noon (Maynooth time)**, as set in the Lecture 21 brief. See `BRIEF-COMPLIANCE.md` for how we meet each part of the brief.
 
 Individual engagement is assessed in the **6 project labs**. Each member's work should be traceable through their Jira tickets, commits, PRs and code reviews (see `docs/contributions.md`).
