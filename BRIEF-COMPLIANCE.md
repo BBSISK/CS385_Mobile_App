@@ -103,7 +103,7 @@ The swap rules (who may do what, and when) are pure functions in `src/lib/swaps.
 
 ## 4. Screencast video (5%)
 
-Our screencast runs **4 minutes 50 seconds** (16 MB, 1080p) and follows one swap from sign-up to carbon points, then shows the admin dashboard, with our own spoken commentary. It shows two students side by side: Aoife (giving an item) and Cian (receiving it), and in scene 9 Niamh, an admin. Each scene has an on-screen panel that names the part of the brief it shows and how the code does it. The background music was generated for the video and is royalty-free. Accounts of other students are hidden or blurred.
+Our screencast runs **4 minutes 47 seconds** (16 MB, 1080p) and follows one swap from sign-up to carbon points, then shows the admin dashboard, with spoken commentary from members of the team. It shows two students side by side: Aoife (giving an item) and Cian (receiving it), and in scene 9 Niamh, an admin. Each scene has an on-screen panel that names the part of the brief it shows and how the code does it. The background music was generated for the video and is royalty-free. Accounts of other students are hidden or blurred.
 
 **File:** `docs/video/MintedMU-screencast.mp4` in this repository. It is also uploaded separately to Moodle.
 
@@ -160,4 +160,4 @@ We would rather say this here than have it found:
 Deadline: **22 December 2026, 12:00 (Maynooth time)**, submitted by one nominated group member.
 
 - [ ] Submission 1: source code in **one ZIP** on Moodle, without `node_modules`, including this file
-- [ ] Submission 2: screencast video on Moodle: `docs/video/MintedMU-screencast.mp4` (4:50, 16 MB, so within 3 to 5 minutes and under 100 MB)
+- [ ] Submission 2: screencast video on Moodle: `docs/video/MintedMU-screencast.mp4` (4:47, 16 MB, so within 3 to 5 minutes and under 100 MB)
