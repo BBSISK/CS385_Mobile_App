@@ -55,7 +55,7 @@ The carbon and swap rules stay in shared tested code (`src/lib`), and `src/backe
 | Admin dashboard: users, credits issued, swaps, listings, totals  | ✅ Deployed and live (CS385-78): admins only, read-only     |
 | Tooling: ESLint, Prettier, Husky, Jest (203 tests), CI           | ✅ Done                                                     |
 | Brief compliance note for the lecturer (`BRIEF-COMPLIANCE.md`)   | ✅ Done                                                     |
-| Screencast video (4:50, narrated) and 30-second teaser           | ✅ Done (CS385-82): in `docs/video/`                        |
+| Screencast video (4:47, narrated) and 30-second teaser           | ✅ Done (CS385-82): in `docs/video/`                        |
 
 ### Still to do (agreed 4 December 2026)
 
@@ -363,7 +363,7 @@ A ticket is **Done** when:
 
 | File                                 | What it is                                                                                                       | Length | Size  |
 | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ------ | ----- |
-| `docs/video/MintedMU-screencast.mp4` | The submission screencast: one swap from sign-up to carbon points, plus the admin dashboard, with our commentary | 4:50   | 16 MB |
+| `docs/video/MintedMU-screencast.mp4` | The submission screencast: one swap from sign-up to carbon points, plus the admin dashboard, with our commentary | 4:47   | 16 MB |
 | `docs/video/MintedMU-teaser-30s.mp4` | A 30-second vertical teaser (1080×1920) for social media, no commentary                                          | 0:30   | 8 MB  |
 
 The screencast shows two seed students side by side (Aoife giving, Cian receiving, then Niamh as an admin) on the live web version. Each scene has an on-screen panel naming the brief requirement it covers; the scene list is in `BRIEF-COMPLIANCE.md`, section 4. The background music was generated for the video and is royalty-free. Other students' accounts are hidden or blurred.
