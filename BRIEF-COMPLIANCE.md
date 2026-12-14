@@ -95,7 +95,7 @@ The swap rules (who may do what, and when) are pure functions in `src/lib/swaps.
 
 **Evidence that it works**, as of this note:
 
-- `npm test`: **203 tests in 23 suites, all passing**, including a full two-person swap from request to points (`src/__tests__/swapFlow.test.tsx`).
+- `npm test`: **208 tests in 24 suites, all passing**, including a full two-person swap from request to points (`src/__tests__/swapFlow.test.tsx`).
 - `npm run typecheck` (TypeScript strict mode) and `npm run lint` (ESLint): both pass with no errors.
 - GitHub Actions runs all of the above on every pull request (`.github/workflows/ci.yml`).
 
@@ -120,7 +120,7 @@ Our screencast runs **4 minutes 47 seconds** (16 MB, 1080p) and follows one swap
 | 3:40 | Admin dashboard                     | Read from an API (`adminOverview`); sorting and filtering; by role |
 | 4:25 | About and wrap-up                   | Campus impact totals                                               |
 
-We also made a **30-second teaser** (`docs/video/MintedMU-teaser-30s.mp4`, vertical 1080×1920, 8 MB, no commentary) for social media. It is extra and not part of the graded screencast.
+We also made a **30-second teaser** (`docs/video/MintedMU-teaser-30s.mp4`, vertical 1080×1920, 9 MB, with music, no commentary) for social media. The web version plays it once to a new visitor as an intro. It is extra and not part of the graded screencast.
 
 ---
 
