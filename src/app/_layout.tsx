@@ -4,6 +4,7 @@ import { Tabs, usePathname, useRootNavigationState, useRouter } from 'expo-route
 import { useEffect } from 'react';
 import { PaperProvider, useTheme } from 'react-native-paper';
 import { useAuth } from '../api/auth';
+import IntroVideo from '../components/IntroVideo';
 import { MenuProvider } from '../components/MenuContext';
 import NavDrawer from '../components/NavDrawer';
 import { paperTheme } from '../constants/paperTheme';
@@ -102,6 +103,8 @@ export default function RootLayout() {
       <MenuProvider>
         <TabsLayout />
         <NavDrawer />
+        {/* Web only: the 30-second intro a new visitor sees first (renders nothing on phones). */}
+        <IntroVideo />
       </MenuProvider>
     </PaperProvider>
   );

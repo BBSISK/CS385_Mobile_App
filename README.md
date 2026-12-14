@@ -53,7 +53,8 @@ The carbon and swap rules stay in shared tested code (`src/lib`), and `src/backe
 | Messages                                                         | ⏳ Placeholder                                              |
 | Maynooth-only sign-up (email domain check and verification)      | ⏳ Planned                                                  |
 | Admin dashboard: users, credits issued, swaps, listings, totals  | ✅ Deployed and live (CS385-78): admins only, read-only     |
-| Tooling: ESLint, Prettier, Husky, Jest (203 tests), CI           | ✅ Done                                                     |
+| Web intro: the 30 s teaser plays once for a new visitor          | ✅ Done: Skip, tap for sound; `?intro=1` replays it         |
+| Tooling: ESLint, Prettier, Husky, Jest (208 tests), CI           | ✅ Done                                                     |
 | Brief compliance note for the lecturer (`BRIEF-COMPLIANCE.md`)   | ✅ Done                                                     |
 | Screencast video (4:47, narrated) and 30-second teaser           | ✅ Done (CS385-82): in `docs/video/`                        |
 
@@ -364,9 +365,11 @@ A ticket is **Done** when:
 | File                                 | What it is                                                                                                       | Length | Size  |
 | ------------------------------------ | ---------------------------------------------------------------------------------------------------------------- | ------ | ----- |
 | `docs/video/MintedMU-screencast.mp4` | The submission screencast: one swap from sign-up to carbon points, plus the admin dashboard, with our commentary | 4:47   | 16 MB |
-| `docs/video/MintedMU-teaser-30s.mp4` | A 30-second vertical teaser (1080×1920) for social media, no commentary                                          | 0:30   | 8 MB  |
+| `docs/video/MintedMU-teaser-30s.mp4` | A 30-second vertical teaser (1080×1920) with music, for social media and the web intro                           | 0:30   | 9 MB  |
 
-The screencast shows two seed students side by side (Aoife giving, Cian receiving, then Niamh as an admin) on the live web version. Each scene has an on-screen panel naming the brief requirement it covers; the scene list is in `BRIEF-COMPLIANCE.md`, section 4. The background music was generated for the video and is royalty-free. Other students' accounts are hidden or blurred.
+The screencast shows two seed students side by side (Aoife giving, Cian receiving, then Niamh as an admin) on the live web version. Each scene has an on-screen panel naming the brief requirement it covers; the scene list is in `BRIEF-COMPLIANCE.md`, section 4. The background music was generated for the video and is royalty-free.
+
+The web version shows a smaller copy of the teaser (`public/intro/`, 2 MB) the first time someone opens it: it starts muted (browsers block sound until you tap), with Skip and Tap for sound buttons, and the browser remembers so it shows only once. Add `?intro=1` to the address to see it again, or `?intro=0` to skip it. Code: `src/components/IntroVideo.web.tsx`, `src/lib/intro.ts`. Other students' accounts are hidden or blurred.
 
 - [ ] Submitted before the deadline: **Tuesday 22 December 2026, 12:00 noon (Maynooth time)**, as set in the Lecture 21 brief. See `BRIEF-COMPLIANCE.md` for how we meet each part of the brief.
 
