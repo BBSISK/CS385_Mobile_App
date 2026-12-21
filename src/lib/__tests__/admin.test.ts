@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import type { AdminOverview } from '../../backend/types';
 import { summariseAdmin } from '../admin';
+import { estimateCo2e, pointsFromCo2e } from '../carbon';
 import { buildLedger, summariseCampus, summariseForUser } from '../ledger';
 
 const overview: AdminOverview = {
@@ -119,6 +120,19 @@ const overview: AdminOverview = {
       createdAt: '2026-12-05T00:00:00Z',
       completedAt: null,
     },
+    {
+      id: 's5',
+      itemId: 'i3',
+      itemTitle: 'Jeans',
+      subcategory: 'Bottoms',
+      giverId: 'c',
+      giverName: 'cian',
+      receiverId: 'a',
+      receiverName: 'aoife',
+      status: 'cancelled',
+      createdAt: '2026-12-06T00:00:00Z',
+      completedAt: null,
+    },
   ],
   exchanges: [
     {
@@ -144,11 +158,17 @@ describe('summariseAdmin', () => {
     expect(summary.totals).toMatchObject({
       listings: 3,
       activeListings: 2,
-      swaps: 4,
+      swaps: 5,
       completedSwaps: 1,
       openSwaps: 2,
     });
-    expect(summary.swapsByStatus).toEqual({ completed: 1, requested: 1, accepted: 1, declined: 1 });
+    expect(summary.swapsByStatus).toEqual({
+      completed: 1,
+      requested: 1,
+      accepted: 1,
+      declined: 1,
+      cancelled: 1,
+    });
     expect(summary.listingsByStatus).toEqual({ Completed: 1, Active: 2 });
   });
 
@@ -159,6 +179,30 @@ describe('summariseAdmin', () => {
     // both people earn the full points
     expect(summary.credits).toHaveLength(2);
     expect(summary.credits[0].points).toBe(summary.credits[1].points);
+  });
+
+  it('calculates the exact credit and CO2e totals without double counting an exchange', () => {
+    const kg = estimateCo2e('Outerwear');
+    const points = pointsFromCo2e(kg);
+
+    expect(summary.totals).toMatchObject({
+      pointsAwarded: points * 2,
+      kgCo2e: Math.round(kg * 10) / 10,
+    });
+  });
+
+  it('ignores a duplicate exchange when calculating dashboard totals', () => {
+    const duplicate = summariseAdmin({
+      ...overview,
+      exchanges: [...overview.exchanges, ...overview.exchanges],
+    });
+
+    expect(duplicate.totals).toMatchObject({
+      completedSwaps: 1,
+      pointsAwarded: summary.totals.pointsAwarded,
+      kgCo2e: summary.totals.kgCo2e,
+    });
+    expect(duplicate.credits).toHaveLength(2);
   });
 
   it('gives each user the points Profile shows them, most points first', () => {
@@ -181,5 +225,54 @@ describe('summariseAdmin', () => {
     const empty = summariseAdmin({ ...overview, users: [], items: [], swaps: [], exchanges: [] });
     expect(empty.totals).toMatchObject({ users: 0, pointsAwarded: 0, kgCo2e: 0, openSwaps: 0 });
     expect(empty.credits).toEqual([]);
+  });
+
+  it('includes a sign-in exactly seven days before the snapshot and ignores invalid or missing dates', () => {
+    const dated = summariseAdmin({
+      ...overview,
+      users: [
+        ...overview.users,
+        {
+          ...overview.users[0],
+          id: 'boundary',
+          username: 'boundary',
+          email: 'boundary@mumail.ie',
+          lastSignInAt: '2026-12-04T10:00:00.000Z',
+          admin: false,
+        },
+        {
+          ...overview.users[0],
+          id: 'invalid-date',
+          username: 'invalid-date',
+          email: 'invalid-date@mumail.ie',
+          lastSignInAt: 'not-a-date',
+          admin: false,
+        },
+      ],
+    });
+
+    expect(dated.totals.activeLast7Days).toBe(2);
+  });
+
+  it('keeps listings with missing values in totals without attributing them to a user', () => {
+    const missing = summariseAdmin({
+      ...overview,
+      items: [
+        ...overview.items,
+        {
+          ...overview.items[0],
+          id: 'missing-fields',
+          title: '',
+          subcategory: '',
+          status: '',
+          ownerId: '',
+          ownerName: '',
+        },
+      ],
+    });
+
+    expect(missing.totals).toMatchObject({ listings: 4, activeListings: 2 });
+    expect(missing.listingsByStatus['']).toBe(1);
+    expect(missing.users.find((u) => u.id === 'a')?.listings).toBe(2);
   });
 });

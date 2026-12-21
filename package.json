@@ -37,6 +37,7 @@
   },
   "devDependencies": {
     "@jest/globals": "^30.5.2",
+    "@playwright/test": "^1.66.1",
     "@testing-library/react-native": "^14.1.0",
     "@types/react": "~19.3.0",
     "eslint": "^9.0.0",
@@ -62,6 +63,7 @@
     "typecheck": "tsc --noEmit",
     "prepare": "husky",
     "test": "jest",
+    "test:e2e": "node e2e/run-e2e.cjs",
     "seed": "node scripts/seed/seed-firebase.mjs",
     "admin": "node scripts/admin/set-admin.mjs"
   },
@@ -75,6 +77,9 @@
     "modulePathIgnorePatterns": [
       "<rootDir>/functions/lib",
       "<rootDir>/functions/node_modules"
+    ],
+    "testPathIgnorePatterns": [
+      "<rootDir>/e2e/"
     ]
   }
 }
